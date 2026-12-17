@@ -12,9 +12,18 @@ scratch=$(mktemp -d ./.proof-rules.XXXXXX)
 trap 'rm -rf -- "$scratch"' EXIT
 
 check_source() {
+  local file=$1
+  if [[ ${file#./} == Challenge.lean ]]; then
+    # Challenge.lean states results without proofs, so we allow a gap there as a whole line.
+    # Every other rule still holds. We blank those lines to keep the line numbers.
+    sed 's/^  sorry$//' "$file" > "$scratch/Challenge.lean" || return 1
+    file=$scratch/Challenge.lean
+  fi
   # We check comments too. We match sorry, native_decide, skipKernelTC and addDeclWithoutChecking
   # anywhere, and admit and axiom as whole words anywhere on a line, so a modifier cannot hide them.
-  if grep -anEH 'sorry|native_decide|skipKernelTC|addDeclWithoutChecking|(^|[^[:alnum:]_])(admit|axiom)([^[:alnum:]_]|$)' "$1" >&2; then
+  # Nothing may import Challenge.lean, because its results are stated and not proved.
+  if grep -anEH 'sorry|native_decide|skipKernelTC|addDeclWithoutChecking|(^|[^[:alnum:]_])(admit|axiom)([^[:alnum:]_]|$)|import[[:space:]]+(all[[:space:]]+)?Challenge([^[:alnum:]_.]|$)' "$file" >&2; then
+    [[ $file == "$1" ]] || echo "The match is in $1, at the same line." >&2
     echo 'We refuse these words in comments too. Reword the prose if the match is in a comment.' >&2
     return 1
   else
@@ -211,6 +220,9 @@ $second"
   source_case 'print axioms Foo' pass '#print axioms Foo'
   source_case 'clean file' pass 'theorem clean : True := by trivial'
   source_case 'print axioms' pass '#print axioms clean'
+  source_case 'import Challenge' fail 'import Challenge'
+  source_case 'public import all Challenge' fail 'public import all Challenge'
+  source_case 'import of a longer name' pass 'import ChallengeNotes'
 
   # We keep Git from finding the surrounding checkout when we test a plain copy.
   cd "$scratch"
@@ -242,6 +254,15 @@ $second"
   echo "$bad" > copy/.notes/x.lean
   echo "$bad" > copy/sub/.cache/x.lean
   tree_case 'hidden folders at both depths' copy 'pass (2 files)'
+  printf '%s\n' 'theorem t : True := by' '  sorry' > copy/Challenge.lean
+  tree_case 'stated gap in Challenge.lean' copy 'pass (3 files)'
+  echo "$bad" >> copy/Challenge.lean
+  tree_case 'gap inside a line of Challenge.lean' copy "fail: $scratch/Challenge.lean:3:$bad"
+  printf '%s\n' '  sorry' 'axiom bad : False' > copy/Challenge.lean
+  tree_case 'axiom in Challenge.lean' copy "fail: $scratch/Challenge.lean:2:axiom bad : False"
+  : > copy/Challenge.lean
+  echo '  sorry' > copy/sub/Challenge.lean
+  tree_case 'Challenge.lean in another folder' copy 'fail: ./sub/Challenge.lean:1:  sorry'
   exit "$failures"
 fi
 

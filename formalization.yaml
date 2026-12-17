@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "pnp: P vs NP in Lean 4"
+  description: >-
+    The P vs NP question stated in Lean 4 and proved equivalent to our Lean version of Stephen Cook's
+    official statement, with classic results carried over to it, circuit-size experiments and a few
+    small lemmas toward circuit lower bounds. It does not solve P vs NP.
+  authors:
+    - "Max Sikorski"
+  responsible_maintainers:
+    - "Max Sikorski"
+  license: "Apache-2.0"
+
+classification:
+  arxiv:
+    - "cs.CC"
+    - "cs.LO"
+  msc2020:
+    - "68Q15"
+    - "68V20"
+
+sources:
+  - title: "The P versus NP Problem"
+    authors:
+      - "Stephen Cook"
+    type: "official problem description, Clay Mathematics Institute"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+    note: >-
+      We formalize the definitions and the question, not an answer to it.
+
+related_formalizations:
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+    note: >-
+      Most classic results here are carried over from it at the commit fixed in lakefile.toml.
+      README.md lists which ones.
+
+automation:
+  methods:
+    - method: "agent"
+  notes: >-
+    See "How this is made" in README.md.
+
+status:
+  scope: >-
+    The six results below are the ones stated in Challenge.lean, where they use only PNP/Basic.lean,
+    PNP/Cook.lean and Mathlib. scripts/Axioms.lean lists every result, and README.md says what is
+    proved, what is carried over and what is not proved. Nothing here says whether P equals NP.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: &standard
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  main_results:
+    - declaration: "PNP.Cook.PvsNP_iff"
+      file: "PNP/CookMain.lean"
+      sorry_count: 0
+      axioms: *standard
+      comparator_config: "comparator.json"
+    - declaration: "PNP.Cook.PClass_eq"
+      file: "PNP/CookP.lean"
+      sorry_count: 0
+      axioms: *standard
+      comparator_config: "comparator.json"
+    - declaration: "PNP.Cook.NPClass_eq"
+      file: "PNP/CookMain.lean"
+      sorry_count: 0
+      axioms: *standard
+      comparator_config: "comparator.json"
+    - declaration: "PNP.compl_mem_PClass"
+      file: "PNP/Closure.lean"
+      sorry_count: 0
+      axioms: *standard
+      comparator_config: "comparator.json"
+    - declaration: "PNP.OutsideNP.PClass_subset_NPClass"
+      file: "PNP/OutsideNP.lean"
+      sorry_count: 0
+      axioms: *standard
+      comparator_config: "comparator.json"
+    - declaration: "PNP.Decidable.computablePred_of_mem_NPClass"
+      file: "PNP/Decidable.lean"
+      sorry_count: 0
+      axioms: *standard
+      comparator_config: "comparator.json"
+
+fidelity:
+  divergences: >-
+    Three modelling choices in PNP/Cook.lean are not proved harmless in Lean: our tape is infinite in
+    both directions (Cook says only "an infinite tape"), the start state may halt at once, and our NP
+    allows an empty certificate alphabet, which Cook's does not. Standard arguments say none of them
+    changes P or NP. PNP.Cook.NP keeps certificate letters apart from input letters, which Cook does
+    not ask for; PNP.Cook.NP_eq_NPBroad proves that this changes nothing. Cook asks about alphabets of at least two letters and we cover every finite
+    alphabet; PNP.Cook.PvsNP_iff_literal has his version.
+
+review:
+  status: "self-assessed"
+  notes: >-
+    No professional complexity theorist has reviewed this repository. Lean's kernel checks every
+    proof, and nanoda, a second independent kernel, rechecks every listed result.

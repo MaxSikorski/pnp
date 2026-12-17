@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "PNP",
+  "theorem_names": [
+    "PNP.Cook.PvsNP_iff",
+    "PNP.Cook.PClass_eq",
+    "PNP.Cook.NPClass_eq",
+    "PNP.compl_mem_PClass",
+    "PNP.OutsideNP.PClass_subset_NPClass",
+    "PNP.Decidable.computablePred_of_mem_NPClass"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

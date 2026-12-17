@@ -31,6 +31,17 @@ jobs:
         run: bash scripts/proof-rules.sh --self-test
       - name: Check the proof rules
         run: bash scripts/proof-rules.sh
+      # Lean's comparator checks that our proofs prove the statements in Challenge.lean.
+      # We first check that the file has one gap for each listed theorem, so no extra gap goes unnoticed.
+      # It builds in a sandbox, which needs bubblewrap and user namespaces on this runner.
+      - name: Check the proofs against Challenge.lean
+        run: |
+          names=$(jq '.theorem_names | unique | length' comparator.json)
+          test "$(grep -c '^theorem ' Challenge.lean)" = "$names"
+          test "$(grep -c '^  sorry$' Challenge.lean)" = "$names"
+          sudo apt-get update -q && sudo apt-get install -y -q bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          lake comparator
       # We check the 236 circuits separately because the library build skips this file.
       # Lean takes about a minute to confirm the upper bounds. Warnings fail this step too.
       - name: Check circuit-size certificates

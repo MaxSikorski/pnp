@@ -20,6 +20,11 @@ rev = "v4.37.0-rc1"
 [[lean_lib]]
 name = "PNP"
 
+# Challenge.lean states our main results without their proofs, so it is not a default target.
+# `lake comparator` checks the proofs in PNP against it (comparator.json).
+[[lean_lib]]
+name = "Challenge"
+
 # We use cslib-frontier (Apache-2.0) for P, NP, the time hierarchy and the two-way bridge
 # to Mathlib machines (TM2/Reverse/Transfer, computableInPolyTime_iff_tm2) in PNP/CslibBridge.lean.
 # It pins the same Lean and Mathlib versions as we do, so it adds only its own source and cslib's.

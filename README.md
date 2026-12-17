@@ -51,13 +51,17 @@ Does being able to check a yes that quickly mean we can decide the answer that q
 - **A target to aim at.** `PNP.PvsNP` in [PNP/Basic.lean](PNP/Basic.lean) is the statement. If you prove it, or its
   negation, in Lean with no new axioms, the kernel checks your proof. It can't check that our definitions say what
   Cook meant (see "What nobody has checked" below).
+- **Less to read.** [Challenge.lean](Challenge.lean) states six results without their proofs: our question matches Cook's,
+  and five more, one of them (P ⊆ NP) carried over from cslib-frontier. The statements use only
+  [PNP/Basic.lean](PNP/Basic.lean), [PNP/Cook.lean](PNP/Cook.lean) and Mathlib. Read those three files, and Lean's
+  comparator checks that the proofs here prove those statements (step 9 below).
 - **What an argument must get past.** The facts behind two known barriers are in Lean here: two oracles that make
   P and NP equal and unequal, carried over from cslib-frontier ([PNP/Relativization.lean](PNP/Relativization.lean)),
   and a test that rules out one kind of argument for an MCSP lower bound ([PNP/Locality.lean](PNP/Locality.lean)).
   The usual conclusion, that such arguments cannot settle P vs NP, is not itself proved in Lean.
 - **Open problems.** Two open hypotheses that would each give P ≠ NP are stated in Lean
   ([PNP/Conditional.lean](PNP/Conditional.lean)). "Not proved" below says where each of our two routes is stuck.
-- **Found a mistake?** Corrections are welcome.
+- **Found a mistake?** Please open an issue. Corrections are welcome.
 
 ## Check it yourself
 
@@ -66,11 +70,14 @@ With elan installed, run these commands from the repository root. Mathlib's preb
 1. `elan toolchain install "$(cat lean-toolchain)"` installs the Lean version we use.
 2. `lake exe cache get` fetches prebuilt Mathlib files to save build time.
 3. `lake build --wfail` checks the library and fails on warnings, including unfinished proofs.
-4. `bash scripts/proof-rules.sh` scans our Lean files for proof gaps and new axioms, then checks every axiom report in order.
+4. `bash scripts/proof-rules.sh` scans our Lean files for proof gaps (allowed only in [Challenge.lean](Challenge.lean), on purpose) and new axioms, then checks every axiom report in order.
 5. `lake env lean scripts/Axioms.lean` shows which axioms each listed result uses.
 6. `lake env lean -DwarningAsError=true experiments/circuit-sizes/Certificates.lean` checks the gate counts and truth tables of 236 circuits and fails on any warning.
 7. `bash scripts/audit/check-pnp.sh` asks nanoda, a second independent kernel, to check the listed proofs and their dependencies.
 8. `lake env lean -DwarningAsError=true experiments/hc-census/Certificates.lean` checks the six Hamiltonian-cycle circuit identities from the census and fails on any warning.
+9. `lake comparator` checks our proofs against the statements in [Challenge.lean](Challenge.lean). It needs Linux with
+   bubblewrap, and it assumes a clean checkout and dependencies you trust (`lake comparator --help`). Elsewhere,
+   `lake comparator --inadvisably-no-sandbox` makes the same comparison, but Lean warns that a run without the sandbox is not trustworthy.
 
 As of 2026-12-15, [scripts/Axioms.lean](scripts/Axioms.lean) lists 223 results: 222 theorems and one definition that carries a proof.
 The only axioms we allow are `propext`, `Classical.choice` and `Quot.sound`.
@@ -182,6 +189,8 @@ if one changes. Many results also rest on cslib-frontier's definitions of circui
 machines. Our [audit](docs/audit-lab-results-2026-12.md) covered four of its ported results, and
 `lake-manifest.json` fixes its version, but we don't pin its definitions.
 A second kernel rechecks every listed result. Corrections are welcome.
+
+[formalization.yaml](formalization.yaml) gives the same summary in a standard form that other tools can read.
 
 ## How this is made
 
