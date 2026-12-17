@@ -1,0 +1,383 @@
+{
+  "solver": "cadical153",
+  "seconds_per_k": 60.0,
+  "budget_seconds": 600,
+  "wall_seconds": 242.8021,
+  "cases": [
+    {
+      "m": 2,
+      "edge_order": [
+        "x12",
+        "x21"
+      ],
+      "cycle_monomials": [
+        [
+          "x12",
+          "x21"
+        ]
+      ],
+      "support_lower_bound": 1,
+      "excess_wire_uses_lower_bound": 0,
+      "restriction_check_seconds": 0.0,
+      "measures": {
+        "F": {
+          "lower": 1,
+          "upper": 1,
+          "exact": true,
+          "direct_seconds": 0.0001,
+          "shared_boolean_query_seconds": 0.0482,
+          "queries": [],
+          "upper_circuit": [
+            "g0 = x12 AND x21",
+            "output = g0"
+          ],
+          "upper_syntactic_degree": 2
+        },
+        "D": {
+          "lower": 1,
+          "upper": 1,
+          "exact": true,
+          "direct_seconds": 0,
+          "shared_boolean_query_seconds": 0.0482,
+          "queries": [],
+          "upper_circuit": [
+            "g0 = x12 AND x21",
+            "output = g0"
+          ],
+          "upper_syntactic_degree": 2
+        },
+        "B": {
+          "lower": 1,
+          "upper": 1,
+          "exact": true,
+          "direct_seconds": 0.0482,
+          "shared_boolean_query_seconds": 0,
+          "queries": [
+            {
+              "k": 0,
+              "status": "UNSAT",
+              "seconds": 0.0287,
+              "limit_seconds": 60.0,
+              "solver_calls": 1,
+              "rows": 4,
+              "clauses": 13
+            },
+            {
+              "k": 1,
+              "status": "SAT",
+              "seconds": 0.0195,
+              "limit_seconds": 60.0,
+              "solver_calls": 1,
+              "rows": 4,
+              "clauses": 40,
+              "witness_valid_for": [
+                "B",
+                "D",
+                "F"
+              ]
+            }
+          ],
+          "upper_circuit": [
+            "g0 = x12 AND x21",
+            "output = g0"
+          ],
+          "upper_syntactic_degree": 2
+        }
+      }
+    },
+    {
+      "m": 3,
+      "edge_order": [
+        "x12",
+        "x13",
+        "x21",
+        "x23",
+        "x31",
+        "x32"
+      ],
+      "cycle_monomials": [
+        [
+          "x12",
+          "x23",
+          "x31"
+        ],
+        [
+          "x13",
+          "x32",
+          "x21"
+        ]
+      ],
+      "support_lower_bound": 5,
+      "excess_wire_uses_lower_bound": 0,
+      "restriction_check_seconds": 0.0,
+      "measures": {
+        "F": {
+          "lower": 5,
+          "upper": 5,
+          "exact": true,
+          "direct_seconds": 0.0003,
+          "shared_boolean_query_seconds": 0.0923,
+          "queries": [],
+          "upper_circuit": [
+            "g0 = x12 AND x23",
+            "g1 = g0 AND x31",
+            "g2 = x13 AND x21",
+            "g3 = g2 AND x32",
+            "g4 = g1 XOR g3",
+            "output = g4"
+          ],
+          "upper_syntactic_degree": 3
+        },
+        "D": {
+          "lower": 5,
+          "upper": 5,
+          "exact": true,
+          "direct_seconds": 0,
+          "shared_boolean_query_seconds": 0.0923,
+          "queries": [],
+          "upper_circuit": [
+            "g0 = x12 AND x23",
+            "g1 = g0 AND x31",
+            "g2 = x13 AND x21",
+            "g3 = g2 AND x32",
+            "g4 = g1 XOR g3",
+            "output = g4"
+          ],
+          "upper_syntactic_degree": 3
+        },
+        "B": {
+          "lower": 5,
+          "upper": 5,
+          "exact": true,
+          "direct_seconds": 0.0923,
+          "shared_boolean_query_seconds": 0,
+          "queries": [
+            {
+              "k": 4,
+              "status": "UNSAT",
+              "seconds": 0.0484,
+              "limit_seconds": 60.0,
+              "solver_calls": 1,
+              "rows": 64,
+              "clauses": 6579
+            },
+            {
+              "k": 5,
+              "status": "SAT",
+              "seconds": 0.0439,
+              "limit_seconds": 60.0,
+              "solver_calls": 1,
+              "rows": 64,
+              "clauses": 9337,
+              "witness_valid_for": [
+                "B",
+                "D",
+                "F"
+              ]
+            }
+          ],
+          "upper_circuit": [
+            "g0 = x12 AND x23",
+            "g1 = g0 AND x31",
+            "g2 = x13 AND x21",
+            "g3 = g2 AND x32",
+            "g4 = g1 XOR g3",
+            "output = g4"
+          ],
+          "upper_syntactic_degree": 3
+        }
+      }
+    },
+    {
+      "m": 4,
+      "edge_order": [
+        "x12",
+        "x13",
+        "x14",
+        "x21",
+        "x23",
+        "x24",
+        "x31",
+        "x32",
+        "x34",
+        "x41",
+        "x42",
+        "x43"
+      ],
+      "cycle_monomials": [
+        [
+          "x12",
+          "x23",
+          "x34",
+          "x41"
+        ],
+        [
+          "x12",
+          "x24",
+          "x43",
+          "x31"
+        ],
+        [
+          "x13",
+          "x32",
+          "x24",
+          "x41"
+        ],
+        [
+          "x13",
+          "x34",
+          "x42",
+          "x21"
+        ],
+        [
+          "x14",
+          "x42",
+          "x23",
+          "x31"
+        ],
+        [
+          "x14",
+          "x43",
+          "x32",
+          "x21"
+        ]
+      ],
+      "support_lower_bound": 11,
+      "excess_wire_uses_lower_bound": 7,
+      "restriction_check_seconds": 0.8082,
+      "measures": {
+        "F": {
+          "lower": 18,
+          "upper": 20,
+          "exact": false,
+          "direct_seconds": 0.0001,
+          "shared_boolean_query_seconds": 121.7846,
+          "queries": [],
+          "upper_circuit": [
+            "g0 = x23 AND x34",
+            "g1 = g0 AND x41",
+            "g2 = x24 AND x31",
+            "g3 = g2 AND x43",
+            "g4 = g1 XOR g3",
+            "g5 = x12 AND g4",
+            "g6 = x24 AND x32",
+            "g7 = g6 AND x41",
+            "g8 = x21 AND x34",
+            "g9 = g8 AND x42",
+            "g10 = g7 XOR g9",
+            "g11 = x13 AND g10",
+            "g12 = x23 AND x31",
+            "g13 = g12 AND x42",
+            "g14 = x21 AND x32",
+            "g15 = g14 AND x43",
+            "g16 = g13 XOR g15",
+            "g17 = x14 AND g16",
+            "g18 = g5 XOR g11",
+            "g19 = g18 XOR g17",
+            "output = g19"
+          ],
+          "upper_syntactic_degree": 4
+        },
+        "D": {
+          "lower": 18,
+          "upper": 20,
+          "exact": false,
+          "direct_seconds": 120.0093,
+          "shared_boolean_query_seconds": 121.7846,
+          "queries": [
+            {
+              "k": 18,
+              "status": "timeout",
+              "seconds": 60.0042,
+              "limit_seconds": 60.0
+            },
+            {
+              "k": 19,
+              "status": "timeout",
+              "seconds": 60.0051,
+              "limit_seconds": 60.0
+            }
+          ],
+          "upper_circuit": [
+            "g0 = x23 AND x34",
+            "g1 = g0 AND x41",
+            "g2 = x24 AND x31",
+            "g3 = g2 AND x43",
+            "g4 = g1 XOR g3",
+            "g5 = x12 AND g4",
+            "g6 = x24 AND x32",
+            "g7 = g6 AND x41",
+            "g8 = x21 AND x34",
+            "g9 = g8 AND x42",
+            "g10 = g7 XOR g9",
+            "g11 = x13 AND g10",
+            "g12 = x23 AND x31",
+            "g13 = g12 AND x42",
+            "g14 = x21 AND x32",
+            "g15 = g14 AND x43",
+            "g16 = g13 XOR g15",
+            "g17 = x14 AND g16",
+            "g18 = g5 XOR g11",
+            "g19 = g18 XOR g17",
+            "output = g19"
+          ],
+          "upper_syntactic_degree": 4
+        },
+        "B": {
+          "lower": 18,
+          "upper": 20,
+          "exact": false,
+          "direct_seconds": 121.7846,
+          "shared_boolean_query_seconds": 0,
+          "queries": [
+            {
+              "k": 11,
+              "status": "UNSAT",
+              "seconds": 1.7667,
+              "limit_seconds": 60.0,
+              "solver_calls": 1,
+              "rows": 32,
+              "clauses": 35709
+            },
+            {
+              "k": 18,
+              "status": "timeout",
+              "seconds": 60.0129,
+              "limit_seconds": 60.0
+            },
+            {
+              "k": 19,
+              "status": "timeout",
+              "seconds": 60.005,
+              "limit_seconds": 60.0
+            }
+          ],
+          "upper_circuit": [
+            "g0 = x23 AND x34",
+            "g1 = g0 AND x41",
+            "g2 = x24 AND x31",
+            "g3 = g2 AND x43",
+            "g4 = g1 XOR g3",
+            "g5 = x12 AND g4",
+            "g6 = x24 AND x32",
+            "g7 = g6 AND x41",
+            "g8 = x21 AND x34",
+            "g9 = g8 AND x42",
+            "g10 = g7 XOR g9",
+            "g11 = x13 AND g10",
+            "g12 = x23 AND x31",
+            "g13 = g12 AND x42",
+            "g14 = x21 AND x32",
+            "g15 = g14 AND x43",
+            "g16 = g13 XOR g15",
+            "g17 = x14 AND g16",
+            "g18 = g5 XOR g11",
+            "g19 = g18 XOR g17",
+            "output = g19"
+          ],
+          "upper_syntactic_degree": 4
+        }
+      }
+    }
+  ]
+}

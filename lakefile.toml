@@ -1,0 +1,30 @@
+name = "pnp"
+version = "0.1.0"
+license = "Apache-2.0"
+description = "P vs NP in Lean 4: a machine-checked statement of the problem, the classic results around it, and experiments"
+keywords = ["math"]
+defaultTargets = ["PNP"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+weak.linter.style.header = true
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0-rc1"
+
+[[lean_lib]]
+name = "PNP"
+
+# We use cslib-frontier (Apache-2.0) for P, NP, the time hierarchy and the two-way bridge
+# to Mathlib machines (TM2/Reverse/Transfer, computableInPolyTime_iff_tm2) in PNP/CslibBridge.lean.
+# It pins the same Lean and Mathlib versions as we do, so it adds only its own source and cslib's.
+# We added it on 2026-12-05 and update it together with lean-toolchain and Mathlib.
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier"
+rev = "6a7b7715754e6b53c02147f4f9700e28233ad2d1"

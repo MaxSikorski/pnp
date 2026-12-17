@@ -1,0 +1,5 @@
+/.lake
+.DS_Store
+.venv/
+__pycache__/
+/.proof-rules.*

@@ -1,0 +1,40 @@
+name: Lean Action CI
+
+on:
+  push:
+    branches: [main] # We build other branches once, on pull requests.
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read # We only need to read the sources.
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # We remove unused tools to make room for Mathlib (about 7 GB unpacked), its cache
+      # archives and cslib-frontier. Together they can fill the runner's 14 GB of free space.
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+      - uses: actions/checkout@v7
+      # We fail on warnings because Lean warns about unfinished proofs.
+      - uses: leanprover/lean-action@v1
+        with:
+          build-args: "--wfail"
+      - name: Self-test the proof rules
+        run: bash scripts/proof-rules.sh --self-test
+      - name: Check the proof rules
+        run: bash scripts/proof-rules.sh
+      # We check the 236 circuits separately because the library build skips this file.
+      # Lean takes about a minute to confirm the upper bounds. Warnings fail this step too.
+      - name: Check circuit-size certificates
+        run: lake env lean -DwarningAsError=true experiments/circuit-sizes/Certificates.lean
+      # We check the six Hamiltonian-cycle circuit identities the same way.
+      - name: Check Hamiltonian-cycle certificates
+        run: lake env lean -DwarningAsError=true experiments/hc-census/Certificates.lean
