@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>(function(){var d;try{var s=localStorage.getItem("theme");d=s?s==="dark":matchMedia("(prefers-color-scheme: dark)").matches}catch(e){d=true}document.documentElement.setAttribute("data-theme",d?"dark":"light")})();</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>pnp · P vs NP in Lean</title>
+    <meta name="description" content="What P vs NP asks, what we checked in Lean and how to check it yourself. {{disclaimer}}">
+    <meta name="theme-color" content="#000000">
+    <meta http-equiv="x-dns-prefetch-control" content="off">
+    <link rel="icon" href="{{icon}}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="canonical" href="https://maxsikorski.github.io/pnp/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="pnp · P vs NP in Lean">
+    <meta property="og:description" content="What P vs NP asks, what we checked in Lean and how to check it yourself. {{disclaimer}}">
+    <meta property="og:url" content="https://maxsikorski.github.io/pnp/">
+    <meta property="og:image" content="https://maxsikorski.github.io/pnp/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="P vs NP. The question, written in Lean. This does not solve it. Beside it, a tree of possible picks with one path lit.">
+    <meta name="twitter:card" content="summary_large_image">
+<style>
+:root {
+    --theme-black: #000000;
+    --theme-light-gray: #f5f5f7;
+    --theme-white: #ffffff;
+
+    --bg-color: var(--theme-black);
+    --text-color: var(--theme-white);
+    --card-bg: rgba(28, 28, 30, 0.7);
+    --card-border: rgba(255, 255, 255, 0.1);
+    --card-hover: rgba(44, 44, 46, 0.8);
+    --btn-bg: var(--theme-white);
+    --btn-text: var(--theme-black);
+    --btn-hover: #e0e0e0;
+    --btn-sec-bg: transparent;
+    --btn-sec-border: var(--theme-white);
+    --btn-sec-text: var(--theme-white);
+    --btn-sec-hover: rgba(255, 255, 255, 0.1);
+    --divider: rgba(255, 255, 255, 0.08);
+    --text-muted: rgba(255, 255, 255, 0.5);
+}
+
+[data-theme="light"] {
+    --bg-color: var(--theme-light-gray);
+    --text-color: var(--theme-black);
+    --card-bg: rgba(255, 255, 255, 0.7);
+    --card-border: rgba(0, 0, 0, 0.1);
+    --card-hover: rgba(255, 255, 255, 0.9);
+    --btn-bg: var(--theme-black);
+    --btn-text: var(--theme-white);
+    --btn-hover: #333333;
+    --btn-sec-bg: transparent;
+    --btn-sec-border: var(--theme-black);
+    --btn-sec-text: var(--theme-black);
+    --btn-sec-hover: rgba(0, 0, 0, 0.05);
+    --divider: rgba(0, 0, 0, 0.08);
+    --text-muted: rgba(0, 0, 0, 0.5);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3 {
+    letter-spacing: -0.04em;
+    font-weight: 700;
+}
+
+p {
+    line-height: 1.6;
+    color: inherit;
+    opacity: 0.85;
+}
+
+.header-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 30px 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+}
+
+.logo {
+    color: var(--text-color);
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    transition: color 0.5s ease;
+}
+
+.theme-toggle {
+    background: none;
+    border: none;
+    color: var(--text-color);
+    cursor: pointer;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.5s ease;
+}
+
+@media (max-width: 768px) {
+    .header-nav { padding: 20px; }
+}
+
+html { scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+}
+
+.nav-links {
+    display: flex;
+    gap: 32px;
+    align-items: center;
+}
+
+.nav-link {
+    color: var(--text-color);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 400;
+    opacity: 0.7;
+    transition: opacity 0.3s ease;
+}
+
+.nav-link:hover { opacity: 1; }
+
+.menu-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--text-color);
+    cursor: pointer;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+}
+
+.hero-section {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.hero-content {
+    max-width: 600px;
+    width: 100%;
+}
+
+.hero-title {
+    font-size: clamp(3rem, 7.6vw, 7rem);
+    white-space: nowrap;
+    line-height: 1.1;
+    margin-bottom: 16px;
+}
+
+.hero-subtitle {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    max-width: 480px;
+    margin: 0 0 20px;
+    text-wrap: balance;
+}
+
+.hero-cta {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 14px 28px;
+    border-radius: 30px;
+    font-family: inherit;
+    font-weight: 500;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.primary-btn {
+    background-color: var(--btn-bg);
+    color: var(--btn-text);
+    border: none;
+}
+.primary-btn:hover { background-color: var(--btn-hover); }
+.primary-btn:active { transform: scale(0.97); }
+
+.secondary-btn {
+    background-color: var(--btn-sec-bg);
+    color: var(--btn-sec-text);
+    border: 1px solid var(--btn-sec-border);
+}
+.secondary-btn:hover { background-color: var(--btn-sec-hover); }
+.secondary-btn:active { transform: scale(0.97); }
+
+.card {
+    margin: 28px 0;
+    padding: 24px;
+    background: var(--card-bg);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.card-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+}
+
+.content-section {
+    max-width: 600px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 28px 80px;
+}
+
+@media (max-width: 768px) {
+    .content-section { padding: 0 20px 60px; }
+}
+
+.code-block {
+    background: var(--card-bg);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 20px;
+    font-family: "SF Mono", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 28px;
+}
+
+[data-theme="light"] .code-block {
+    background: rgba(20, 20, 20, 0.95);
+    color: #a1a1a6;
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.data-table th, .data-table td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--divider);
+}
+
+.data-table th {
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+}
+
+.data-table td { opacity: 0.85; }
+.data-table tr:last-child td { border-bottom: none; }
+
+.footer {
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 500;
+    opacity: 0.3;
+    padding: 60px 0 40px;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    transition: background-color 0.5s ease, color 0.5s ease;
+    overflow-wrap: anywhere;
+}
+
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+a { color: inherit; text-underline-offset: 0.2em; }
+button, summary { font: inherit; color: inherit; cursor: pointer; }
+:root { --bar: 88px; }
+section, h2, h3, :focus-visible { scroll-margin-top: calc(var(--bar) + 20px); }
+.header-nav {
+    background: color-mix(in srgb, var(--bg-color) 78%, transparent);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border-bottom: 1px solid var(--divider);
+}
+.logo { display: inline-flex; gap: 6px; align-items: center; }
+.logo, .nav-link, .theme-toggle, .menu-toggle { position: relative; }
+.logo::after, .nav-link::after, .theme-toggle::after, .menu-toggle::after {
+    content: "";
+    position: absolute;
+    inset: -12px -8px;
+}
+.nav-links { margin-left: auto; margin-right: 32px; }
+.nav-link { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.nav-link:is([aria-current], :focus-visible) { opacity: 1; }
+.menu-toggle { margin-left: auto; margin-right: 24px; }
+.theme-toggle svg, .menu-toggle svg { width: 100%; height: 100%; }
+@media (max-width: 979px) {
+    .menu-toggle { display: flex; align-items: center; justify-content: center; }
+    .nav-links {
+        position: absolute;
+        right: 16px;
+        top: calc(100% + 6px);
+        width: min(252px, 90vw);
+        max-height: calc(100dvh - var(--bar) - 20px);
+        overflow-y: auto;
+        margin: 0;
+        border-radius: 20px;
+        padding: 10px;
+        background: color-mix(in srgb, var(--bg-color) 94%, var(--text-color));
+        border: 1px solid var(--card-border);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+    }
+    .nav-link { min-height: 44px; padding: 0 14px; border-radius: 12px; font-size: 1rem; }
+    .nav-link::after { content: none; }
+    .nav-link:is(:hover, :focus-visible) { background: var(--btn-sec-hover); }
+}
+@media (max-width: 768px) { :root { --bar: 68px; } }
+
+/* The canvas spans both rows. Only the text and buttons sit above it. */
+.intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    --inset: max(5vw, (100vw - 1440px) / 2);
+}
+.hero-section, #question, .stage { grid-column: 1; }
+.hero-section {
+    grid-row: 1;
+    min-height: 100svh;
+    padding: calc(var(--bar) + 32px) 0 48px;
+    margin-left: var(--inset);
+    width: min(34%, 510px);
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+}
+.hero-cta a { pointer-events: auto; }
+.goal { text-wrap: balance; }
+.limit { opacity: 1; margin: 4px 0 32px; font-weight: 600; }
+.hero-cta a { display: inline-flex; align-items: center; justify-content: center; gap: 9px; }
+.hero-cta svg { transform: rotate(90deg); }
+.stage {
+    grid-row: 1 / 3;
+    position: sticky;
+    top: var(--bar);
+    height: calc(100svh - var(--bar));
+}
+#viewer { height: 100%; position: relative; }
+.plot { position: absolute; inset: 0 0 112px; }
+.tree, canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tree { width: 56%; left: 42%; }
+canvas { touch-action: pan-y pinch-zoom; cursor: grab; }
+canvas:active { cursor: grabbing; }
+#tip {
+    left: 0;
+    top: 0;
+    position: absolute;
+    pointer-events: none;
+    z-index: 3;
+    background: color-mix(in srgb, var(--bg-color) 92%, transparent);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 9px 13px;
+    max-width: min(300px, 90%);
+    font-size: 0.85rem;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+}
+figcaption {
+    position: absolute;
+    inset: auto 0 0 40%;
+    height: 112px;
+    text-align: center;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+}
+figcaption > div:first-child { opacity: 0.75; }
+#tree-tools, .view-bar, #views, #zoom { display: flex; align-items: center; justify-content: center; gap: 8px; }
+#tree-tools { margin-top: 7px; }
+#tree-tools button, #space button {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 30px;
+    padding: 0 16px;
+    transition: background-color 0.3s ease;
+}
+#tree-tools button:hover, #space button:hover { background: var(--card-hover); border-color: var(--text-muted); }
+#keys { position: absolute; top: 75px; width: 100%; visibility: hidden; }
+#viewer:has(#walk:focus) #keys { visibility: visible; }
+#viewer:has(#walk:focus) #hint { display: none; }
+#space {
+    background: var(--bg-color);
+    color: var(--text-color);
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    padding: max(8px, env(safe-area-inset-top)) 0 env(safe-area-inset-bottom);
+    overscroll-behavior: contain;
+    font-size: 0.875rem;
+}
+html:has(#space[open]) { overflow: hidden; }
+#space .view-bar { justify-content: space-between; padding: 0 16px; }
+#space #viewer { height: calc(100% - 44px); }
+#space canvas { touch-action: none; }
+#space figcaption { left: 0; }
+#space #explore { display: none; }
+#space #hint { display: none; }
+#zoom { position: absolute; right: 16px; bottom: max(36px, env(safe-area-inset-bottom)); }
+#zoom button, #space #close-view { padding: 0; font-size: 1.25rem; }
+#scale { font-variant-numeric: tabular-nums; min-width: 4em; text-align: center; }
+#question {
+    grid-row: 2;
+    position: relative;
+    width: min(42%, 560px);
+    margin-left: var(--inset);
+    padding-bottom: 36px;
+}
+#question p { margin-bottom: 14px; }
+#question h2 { margin-bottom: 12px; }
+.explanation { padding: 36px 0 72px; }
+@media (max-width: 1180px) {
+    .hero-cta .btn { font-size: 0.9rem; padding: 14px 14px; }
+}
+@media (max-width: 900px) {
+    :root { --stage: clamp(226px, 46svh, 440px); }
+    .intro { display: block; }
+    .hero-section {
+        width: auto;
+        margin: auto;
+        text-align: center;
+        min-height: calc(100svh - var(--stage));
+        padding: calc(var(--bar) + 20px) 20px 6px;
+    }
+    .hero-title { font-size: clamp(2.5rem, 10vw, 4rem); margin-bottom: 10px; }
+    .hero-cta { justify-content: center; }
+    .hero-subtitle { margin: 0 auto 10px; }
+    .limit { margin-bottom: 16px; }
+    .stage {
+        height: var(--stage);
+        z-index: 2;
+        background-color: var(--bg-color);
+        transition: background-color 0.5s ease;
+    }
+    .tree { width: 100%; left: 0; }
+    .plot { bottom: 98px; }
+    figcaption { left: 0; font-size: 0.8rem; height: 98px; }
+    #question { padding: 32px 20px 20px; width: 100%; max-width: 600px; margin: auto; }
+    #question, #question :focus-visible, #question .picks label {
+        scroll-margin-top: calc(var(--bar) + var(--stage) + 8px);
+    }
+}
+@media (max-width: 620px) {
+    #space .view-bar { padding: 0 8px; }
+    #space #views { gap: 3px; }
+    #space button[data-view] { padding: 0 9px; font-size: 0.8rem; }
+    #space #tree-tools { justify-content: flex-start; margin-left: 12px; }
+    #zoom { bottom: calc(28px + env(safe-area-inset-bottom)); right: 12px; }
+}
+@media (max-width: 380px) {
+    .hero-title { font-size: 2rem; }
+    .hero-cta { gap: 8px; }
+    .hero-cta .btn { padding-inline: 12px; }
+}
+@media (max-height: 600px) {
+    .hero-title { font-size: 2rem; }
+    .hero-subtitle { font-size: 1rem; margin-bottom: 8px; }
+    .limit { margin-bottom: 16px; }
+    .hero-section { padding-top: calc(var(--bar) + 12px); }
+}
+@media (max-height: 510px) and (max-width: 900px) {
+    .stage { position: relative; top: auto; }
+    #question, #question :focus-visible, #question .picks label { scroll-margin-top: calc(var(--bar) + 12px); }
+}
+/* A targeted document uses real section heights, as does print. */
+@media screen {
+    html:not(:has(:target)):not(.jump) .content-section section {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 900px;
+    }
+}
+section + section { margin-top: 80px; padding-top: 48px; border-top: 1px solid var(--divider); }
+h2 { font-size: clamp(2rem, 5vw, 2.5rem); line-height: 1.1; text-wrap: balance; margin-bottom: 24px; }
+.content-section p { margin-bottom: 16px; }
+.content-section p:last-child { margin-bottom: 0; }
+.card-title { line-height: 1.35; }
+summary { padding: 14px 0; font-weight: 500; }
+details { margin: 16px 0; }
+code, .equation, time { font-family: "SF Mono", Consolas, "Liberation Mono", Menlo, Courier, monospace; }
+code { font-size: 0.9em; }
+pre code { font: inherit; }
+.code-block:focus-visible, .copy:focus-visible { outline-offset: -4px; }
+.history { list-style: none; }
+.history li { padding: 20px 0; line-height: 1.5; border-bottom: 1px solid var(--divider); }
+.history a { text-decoration: none; font-weight: 600; letter-spacing: -0.02em; }
+.history a:is(:hover,:focus-visible) { text-decoration: underline; }
+.history time { display: block; font-size: 0.8rem; opacity: 0.65; margin: 5px 0; }
+.history p { font-size: 0.95rem; }
+.card:is(:hover,:focus-within) { background: var(--card-hover); border-color: var(--text-muted); }
+.btn:focus-visible { outline-color: var(--text-color); }
+.data-table td { position: relative; }
+.bar { position: absolute; left: 0; top: 16%; height: 68%; background: currentColor; opacity: 0.16; transform-origin: left; }
+dl { line-height: 1.6; margin: 16px 0; }
+dt { font-weight: 600; margin-top: 12px; }
+dd { opacity: 0.85; }
+.table-wrap { overflow-x: auto; margin: 24px 0; }
+.data-table caption { text-align: left; font-weight: 600; margin: 0 0 12px; }
+.data-table :is(td, th):not(:first-child) { text-align: right; }
+.data-table tbody th { color: inherit; font-size: inherit; font-weight: 400; }
+@media (max-width: 480px) {
+    .data-table :is(td, th) { padding: 12px 8px; }
+}
+.picks, .puzzle-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0; }
+.picks label { position: relative; flex: 1 0 44px; cursor: pointer; }
+.picks input { position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.picks span {
+    display: grid;
+    place-items: center;
+    height: 52px;
+    border: 1px solid var(--text-muted);
+    border-radius: 12px;
+    font-weight: 600;
+}
+.picks input:indeterminate + span { border-style: dashed; }
+.picks input:enabled:hover + span { border-color: currentColor; }
+.picks input:enabled:checked + span { background: var(--btn-bg); color: var(--btn-text); }
+.picks input:focus-visible + span { outline: 2px solid currentColor; outline-offset: 3px; }
+.puzzle-buttons .btn { padding: 10px 14px; min-height: 44px; font-size: 0.875rem; }
+.puzzle { margin: 18px 0; }
+.puzzle .puzzle-buttons { margin: 10px 0 0; }
+.puzzle .actions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.puzzle .actions button { padding-inline: 6px; }
+#task { font-size: 1.45rem; }
+#feedback, .equation { font-variant-numeric: tabular-nums; line-height: 1.5; }
+#feedback { min-height: 3em; }
+.equation { font-weight: 600; }
+.puzzle-note { border-top: 1px solid var(--card-border); padding-top: 16px; margin-top: 16px; font-size: 0.9rem; }
+.puzzle details { margin: 0; }
+.puzzle { counter-reset: sum; }
+.picks input:checked { counter-increment: sum var(--value, 0); }
+.manual::after { content: counter(sum); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.commands { list-style-position: inside; }
+.commands li { margin: 32px 0; }
+.commands li::marker { font-weight: 600; }
+.commands p { display: inline; }
+.command {
+    display: flex;
+    align-items: center;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    margin-top: 12px;
+    overflow: hidden;
+}
+[data-theme="light"] .command { background: rgba(20, 20, 20, 0.95); }
+.command .code-block { flex: 1; min-width: 0; margin: 0; border: 0; background: none; }
+.copy {
+    flex-shrink: 0;
+    min-height: 44px;
+    padding: 0 16px;
+    color: var(--theme-white);
+    border: 0;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    background: none;
+    font-size: 0.85rem;
+}
+.copy:hover { text-decoration: underline; }
+.footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; }
+.footer:focus-within, .footer:hover { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+    .btn:active { transform: none; }
+}
+</style>
+<noscript>
+    <style>
+        .theme-toggle, .menu-toggle { display: none; }
+        .header-nav { gap: 24px; }
+        .nav-links[hidden] {
+            display: flex !important;
+            position: static;
+            overflow-x: auto;
+            flex-direction: row;
+            align-items: center;
+            gap: 20px;
+            width: auto;
+            height: 44px;
+            border: 0;
+            padding: 0;
+            background: none;
+            margin: -8px 0;
+        }
+        .nav-link { font-size: 0.9rem; padding: 0; }
+    </style>
+</noscript>
+</head>
+<body>
+<nav class="header-nav">
+    <a href="#" class="logo" id="logo-refresh" title="Reload">
+        <svg width="24" height="24" viewBox="6 6 52 52" fill="currentColor" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round">
+                <path d="M32 17 18.5 45M32 17 42.5 38.8"/>
+                <circle cx="45.5" cy="45" r="6.6" stroke-width="5"/>
+            </g>
+            <circle cx="32" cy="17" r="7.2"/>
+            <circle cx="18.5" cy="45" r="9.1"/>
+        </svg>pnp
+    </a>
+    <button id="nav-menu-toggle" aria-expanded="false" aria-controls="nav-menu" class="menu-toggle" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path id="menu-icon-path" d="M 4 6h16M 4 12h16M 4 18h16"/>
+        </svg>
+    </button>
+    <div class="nav-links" id="nav-menu" hidden>
+        <a class="nav-link" href="#question">The puzzle</a>
+        <a class="nav-link" href="#lean">What's checked</a>
+        <a class="nav-link" href="#statements">Statements</a>
+        <a class="nav-link" href="#latest">Latest work</a>
+        <a class="nav-link" href="#unproved">Not proved</a>
+        <a class="nav-link" href="#check">Check it</a>
+        <a href="{{repo}}" class="nav-link" target="_blank" rel="noopener noreferrer">
+            GitHub
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 17L17 7M17 7H7M17 7v10"/>
+            </svg>
+        </a>
+    </div>
+    <button id="theme-toggle" class="theme-toggle" aria-label="Toggle Theme">
+        <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path class="sun-path"
+                d="M12 3v1m0 16v1m9-9h-1M 4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z">
+            </path>
+        </svg>
+    </button>
+</nav>
+
+<main>
+    <div class="intro">
+        <div class="hero-section">
+            <div class="hero-content">
+                <h1 class="hero-title">P vs NP</h1>
+                <p class="hero-subtitle">If we can quickly check a “yes” answer, can we solve the problem quickly too?</p>
+                <p class="goal">I want a proof either way. I want a computer to check it.</p>
+                <p class="limit">{{disclaimer}}</p>
+                <div class="hero-cta">
+                    <a class="btn primary-btn" href="#question">
+                        Try the puzzle
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 18l6-6-6-6"/>
+                        </svg>
+                    </a>
+                    <a class="btn secondary-btn" href="#check">Check it yourself</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="stage">
+        <figure id="viewer">
+            <div class="plot">
+                <svg class="tree" viewBox="-260 -10 520 162" role="img" aria-label="A tree of possible picks." fill="currentColor">
+                    <defs>
+                        <circle id="node" r="3.6"/>
+                        <g id="pair">
+                            <path fill="none" d="M-8 27L0 0 8 27"/>
+                            <use href="#node"/><use href="#node" x="-8" y="27"/><use href="#node" x="8" y="27"/>
+                        </g>
+                        <g id="four">
+                            <path fill="none" d="M-16 27L0 0 16 27"/>
+                            <use href="#node"/><use href="#pair" x="-16" y="27"/><use href="#pair" x="16" y="27"/>
+                        </g>
+                        <g id="eight">
+                            <path fill="none" d="M-32 27L0 0 32 27"/>
+                            <use href="#node"/><use href="#four" x="-32" y="27"/><use href="#four" x="32" y="27"/>
+                        </g>
+                        <g id="half">
+                            <path fill="none" d="M-64 27L0 0 64 27"/>
+                            <use href="#node"/><use href="#eight" x="-64" y="27"/><use href="#eight" x="64" y="27"/>
+                        </g>
+                    </defs>
+                    <g id="branches" stroke="currentColor" opacity=".27">
+                        <path fill="none" d="M-128 27L0 0 128 27"/>
+                        <use href="#half" x="-128" y="27"/><use href="#half" x="128" y="27"/>
+                    </g>
+                    <path id="extra" stroke="currentColor" opacity=".23" fill="none"/>
+                    <path id="trail" stroke="currentColor" stroke-width="2.5" fill="none"/>
+                    <circle id="leaf" r="7" stroke="currentColor" fill="var(--bg-color)" hidden/>
+                </svg>
+                <canvas id="tree" data-example="{{example}}" aria-hidden="true" hidden></canvas>
+                <div id="tip" hidden></div>
+            </div>
+            <figcaption>
+                <div><span id="leaves">{{possible}} possible picks</span><span id="drag" hidden> · Drag to turn</span></div>
+                <div id="hint" hidden>Tap any point to follow a path</div>
+                <div id="tree-tools" hidden>
+                    <button id="walk" aria-describedby="keys" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp">Walk the tree</button>
+                    <button id="explore" aria-haspopup="dialog">
+                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                            <path d="M 2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/>
+                        </svg>Explore in 3D
+                    </button>
+                </div>
+                <div id="keys">← Skip · → Take · ↑ Back</div>
+                <div id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+            </figcaption>
+        </figure>
+        </div>
+
+        <section id="question">
+            <h2>The question in one minute</h2>
+            <p>Can you pick numbers that add up to the target? That’s the subset sum problem. Read the list in order. At each fork, leave the next number out or take it. Each leaf is one possible pick.</p>
+            <div class="card puzzle">
+                <h3 class="card-title" id="task">Can you make <span id="target">{{target}}</span>?</h3>
+                <p>Tap a number to pick it. Tap again to leave it out.</p>
+                <noscript><p>The tree shows every possible pick. Try one below.</p></noscript>
+                <div class="picks" role="group" aria-labelledby="task">{{picks}}</div>
+                <div id="feedback"><span class="manual">Your sum is </span></div>
+                <div id="play" hidden>
+                    <div class="puzzle-buttons actions">
+                        <button class="btn primary-btn" id="try">Try every pick</button>
+                        <button class="btn secondary-btn" id="verify">Check this pick</button>
+                    </div>
+                    <div class="puzzle-buttons">
+                        <button class="btn secondary-btn" id="add">Add a number</button>
+                        <button class="btn secondary-btn" id="harder">Harder</button>
+                        <button class="btn secondary-btn" id="reset">Reset</button>
+                    </div>
+                </div>
+                <p class="puzzle-note">There are {{possible}} possible picks, including picking nothing. Add another number and that doubles to {{doubled}}.</p>
+                <details id="answer">
+                    <summary>Show a solution</summary>
+                    <p>{{solution}} = {{target}}. You can check my pick with just a few additions.</p>
+                </details>
+            </div>
+        </section>
+    </div>
+
+    <div class="content-section">
+        <div class="explanation">
+            <p><strong>P</strong> covers yes-or-no questions we can answer in polynomial time. That means the number of steps grows at most like a fixed power of the input length.</p>
+            <p>In <strong>NP</strong>, every yes has a short piece of evidence we can check in polynomial time. Its length must also fit a polynomial bound. Here the evidence is your pick.</p>
+            <p>This puzzle illustrates the question. It proves nothing. A clever method might avoid trying every pick. Can we decide every problem in NP in polynomial time? That’s still open.</p>
+        </div>
+
+        <section id="lean">
+            <h2>What Lean has checked</h2>
+            <p>I’m a builder. I started by asking myself, “Did I write down the right problem?”</p>
+            <p>Lean is a program that checks proofs. We wrote P vs NP in Lean and proved that our question is equivalent to <em>our Lean version</em> of Stephen Cook’s statement. A reader still has to check what we meant by each definition.</p>
+            <p>We also carried over classic results from cslib-frontier, including Cook–Levin. We build on Mathlib and cslib.</p>
+            <div class="card">
+                <h3 class="card-title"><span>{{results}}</span> listed results</h3>
+                <p>We use Lean {{lean}}.
+                    <a href="{{repo}}/blob/main/scripts/Axioms.lean" target="_blank" rel="noopener noreferrer">Our list</a>
+                    includes {{definition}}.</p>
+                <p>{{proof}} {{axioms}}</p>
+            </div>
+            <a href="{{repo}}#how-this-is-made" target="_blank" rel="noopener noreferrer">How this is made</a>
+        </section>
+
+        <section id="statements">
+            <h2>{{number}} statements you can check</h2>
+            <p>We put the statements in
+                <a href="{{repo}}/blob/main/Challenge.lean" target="_blank" rel="noopener noreferrer">Challenge.lean</a>
+                and the proofs in the library. Lean’s comparator checks that they match. We carried P ⊆ NP over from cslib-frontier.</p>
+            {{statements}}
+        </section>
+
+        <section id="latest">
+            <h2>Latest work</h2>
+            <p>Each date comes from <a href="{{repo}}/blob/main/PNP/README.md" target="_blank" rel="noopener noreferrer">our file list</a>. We use the latest date for the file or any of its helpers.</p>
+            <p>Can a circuit match a table of answers within a given number of gates? That’s the minimum circuit size problem. We also ask how many gates it takes just to answer that question.</p>
+            <p>Our gate bounds for the reuse tests below apply to certain very large table sizes. We use a gate limit that grows as the cube of the number of inputs. We haven’t checked whether these bounds are already in the literature.</p>
+            {{work}}
+        </section>
+
+        <section>
+            <h2>The circuit experiment</h2>
+            <p>How many gates does a small circuit need? We counted functions that take bits as inputs and give a single bit back. Each gate can do any operation on a pair of bits. We can reuse wires freely.</p>
+            <p>Each bar compares a count with the largest count in its column.</p>
+            <div class="table-wrap" role="region" tabindex="0" aria-label="Gate counts">
+                <table class="data-table">
+                    <caption>Functions by minimum gate count</caption>
+                    <thead><tr><th scope="col">Gates</th>{{columns}}</tr></thead>
+                    <tbody>{{counts}}</tbody>
+                </table>
+            </div>
+            <p>We grouped similar functions and built a circuit for each group. Lean checked that each example works and has the stated number of gates. That gives an upper bound.</p>
+            <p>{{solvers}}</p>
+            <details>
+                <summary>How we checked the counts</summary>
+                <p>{{cost}}</p>
+                <p>{{checked}}</p>
+                <p>{{limits}}</p>
+                <a href="{{repo}}/blob/main/experiments/circuit-sizes/README.md" target="_blank" rel="noopener noreferrer">How we encoded the search and grouped the functions</a>
+            </details>
+        </section>
+
+        <section id="unproved">
+            <h2>Not proved</h2>
+            <p>Neither approach gives a lower bound for unrestricted Boolean circuits. Without limits on powers or repeated variables, our result on odd cycle counts covers only a calculation with three layers. It adds, multiplies and adds again, keeping only whether each result is odd or even.</p>
+            <p>We haven’t proved the gate count we want for circuits where we cap the number of reused gates but let each be read as often as we like.</p>
+            <p>Two other claims remain open. One concerns the minimum circuit size problem for circuits without those restrictions. The other concerns how fast we can decide whether a formula can be made true. Each is at least as hard to prove as showing that P and NP differ. Nothing here tells us whether P equals NP.</p>
+            <details>
+                <summary>The exact wording</summary>
+                <p>{{routes}}</p>
+                {{unproved}}
+                <dl>
+                    <dt>HC_m</dt><dd>The Hamiltonian cycle polynomial adds a product of edge weights for each directed cycle that visits every vertex once and returns to the start.</dd>
+                    <dt>MCSPHard</dt><dd>This is a proposed lower bound on the number of gates needed to decide the minimum circuit size problem.</dd>
+                    <dt>SH</dt><dd>The Satisfiability Hypothesis rules out a particular range of fast algorithms for deciding whether a formula made of clauses can be true.</dd>
+                    <dt>Circuit</dt><dd>A circuit connects simple operations called gates so that the result of one can feed others.</dd>
+                </dl>
+            </details>
+        </section>
+
+        <section>
+            <h2>What nobody has checked</h2>
+            <p>No professional complexity theorist has reviewed this repository. Lean checks proofs. It can’t tell us whether our definitions say what Cook meant.</p>
+            <p>We haven’t proved in Lean that our choices about the tape, the starting state and the alphabet for evidence leave P and NP unchanged. We fix the version of cslib-frontier we use, but we don’t automatically check for changes to its definitions.</p>
+            <details>
+                <summary>The exact wording</summary>
+                {{unchecked}}
+            </details>
+        </section>
+
+        <section id="check">
+            <h2>Check it yourself</h2>
+            <p>{{setup}}</p>
+            <p>{{audit}}</p>
+            <ol class="commands">{{commands}}</ol>
+            <p id="copy-status" role="status"></p>
+        </section>
+        <footer class="footer">
+            © Max Sikorski ·
+            <a href="{{repo}}/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">{{license}}</a> ·
+            <a href="https://github.com/sponsors/MaxSikorski" target="_blank" rel="noopener noreferrer">Sponsor</a>
+        </footer>
+    </div>
+</main>
+<dialog id="space" aria-label="Explore the tree in 3D">
+    <div class="view-bar">
+        <div id="views">
+            <button data-view="top">Top</button>
+            <button data-view="side">Side</button>
+            <button data-view="under">Underneath</button>
+            <button data-view="reset">Reset</button>
+        </div>
+        <button id="close-view" aria-label="Close 3D view" autofocus>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M 4 4L16 16M 4 16L16 4"/>
+            </svg>
+        </button>
+    </div>
+    <div id="zoom">
+        <button id="out" aria-label="Zoom out">−</button>
+        <span id="scale" aria-live="polite">100%</span>
+        <button id="in" aria-label="Zoom in">+</button>
+    </div>
+</dialog>
+
+<script type="application/json" id="rounds">
+{
+    "start": {"numbers": [7, 4, 12, 8, 6, 10, 14, 16, 18, 20, 22, 24], "target": 25},
+    "phone": {"numbers": [83, 47, 91, 28, 64, 39, 76, 52, 18, 95], "target": 441},
+    "wide": {"numbers": [83, 47, 91, 28, 64, 39, 76, 52, 18, 95, 67, 36], "target": 441}
+}
+</script>
+<script>
+const byId = id => document.getElementById(id);
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+const themeIcon = byId("theme-icon");
+const pathNode = themeIcon.querySelector("path");
+const sunPath = pathNode.getAttribute("d");
+const moonPath = "M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z";
+
+let treeTheme;
+const root = document.documentElement;
+const phone = matchMedia("(max-width: 900px)");
+const on = (target, name, fn, options) => target.addEventListener(name, fn, options);
+const click = (id, fn) => on(byId(id), "click", fn);
+const all = selector => document.querySelectorAll(selector);
+const clamp = (x, min = 0, max = 1) => Math.max(min, Math.min(max, x));
+function applyTheme(dark, animate = true) {
+    const theme = dark ? "dark" : "light";
+    root.dataset.theme = theme;
+    treeTheme?.();
+    try { localStorage.setItem("theme", theme); } catch {}
+    document.querySelector('meta[name="theme-color"]').content = dark ? "#000000" : "#f5f5f7";
+    pathNode.setAttribute("d", dark ? sunPath : moonPath);
+    if (animate && !motion.matches && themeIcon.animate) {
+        themeIcon.animate(
+            [{ transform: "rotate(0deg) scale(0.8)" }, { transform: "rotate(360deg) scale(1)" }],
+            { duration: 600, easing: "cubic-bezier(0.33, 1, 0.68, 1)" }
+        );
+    }
+}
+applyTheme(root.dataset.theme === "dark", false);
+click("theme-toggle", () => applyTheme(root.dataset.theme !== "dark"));
+on(matchMedia("(prefers-color-scheme: dark)"), "change", e => applyTheme(e.matches));
+
+// Keep the home position through the browser's scroll restoration.
+try {
+    if (sessionStorage.getItem("logo-refresh-top")) {
+        sessionStorage.removeItem("logo-refresh-top");
+        const home = () => scrollTo({ top: 0, behavior: "instant" });
+        home();
+        on(window, "load", () => {
+            home();
+            setTimeout(() => {
+                home();
+                history.scrollRestoration = "auto";
+            }, 100);
+        });
+    }
+} catch {}
+
+const easing = "cubic-bezier(0.25, 1, 0.5, 1)";
+const menuToggle = byId("nav-menu-toggle");
+const navLinks = byId("nav-menu");
+const menuIconPath = byId("menu-icon-path");
+const compact = matchMedia("(max-width: 979px)");
+
+function setMenu(open) {
+    menuToggle.setAttribute("aria-expanded", String(open));
+    menuIconPath.setAttribute("d", open ? "M6 6l12 12M6 18L18 6" : "M 4 6h16M 4 12h16M 4 18h16");
+    navLinks.hidden = compact.matches && !open;
+    if (open && !motion.matches) {
+        navLinks.animate?.([{ transform: "translateY(-8px)", opacity: 0.5 }, {}], { duration: 120, easing });
+    }
+}
+setMenu(false);
+on(compact, "change", () => setMenu(false));
+on(menuToggle, "click", () => setMenu(navLinks.hidden));
+on(navLinks, "click", event => {
+    if (event.target.closest("a")) setMenu(false);
+});
+function closeOutside(event) {
+    if (compact.matches && !navLinks.hidden && !menuToggle.contains(event.target) &&
+        !navLinks.contains(event.target)) setMenu(false);
+}
+on(document, "click", closeOutside);
+on(document, "focusin", closeOutside);
+on(document, "keydown", event => {
+    if (event.key === "Escape" && compact.matches && !navLinks.hidden) {
+        setMenu(false);
+        menuToggle.focus();
+    }
+});
+
+const anchors = [...navLinks.querySelectorAll('a[href^="#"]')];
+const sections = anchors.map(link => document.querySelector(link.hash));
+const header = document.querySelector(".header-nav");
+const stage = document.querySelector(".stage");
+const stacked = matchMedia("(max-width: 900px) and (min-height: 511px)");
+// The passive listener records position and wakes a single frame.
+// Read geometry together, before changing links, puzzle or canvas.
+let pageProgress = 0;
+let pageY = scrollY, pending = false, trip, current;
+let treeScroll, treeFrame, visible = true, interrupted = false;
+function wake() {
+    if (pending || document.hidden) return;
+    pending = true;
+    requestAnimationFrame(frame);
+}
+function measure() {
+    pageY = scrollY;
+    wake();
+}
+function frame(now) {
+    pending = false;
+    if (document.hidden) return;
+    if (trip || pageY != null) {
+        const y = trip ? scrollY : pageY;
+        pageY = null;
+        if (y > 0) interrupted = true;
+        const height = innerHeight, bar = header.offsetHeight;
+        const folding = trip?.target;
+        const line = Math.max(bar + 30, height * 0.35);
+        const tops = sections.map(el => el.getBoundingClientRect().top);
+        const first = stacked.matches ? bar + stage.offsetHeight + 12 : line;
+        const bottom = stage.parentElement.getBoundingClientRect().bottom;
+        const last = height + y >= root.scrollHeight - 2;
+        const link = last ? anchors.at(-1) : anchors[tops.findLastIndex((t,i) => t <= (i ? line : first))];
+        if (trip) {
+            const { target, start, from } = trip;
+            const t = motion.matches ? 1 : clamp((now - start) / 340);
+            const end = target ? y + target.firstElementChild.getBoundingClientRect().top -
+                parseFloat(getComputedStyle(target).scrollMarginTop) : 0;
+            scrollTo({ top: end + (from - end) * (1 - t) ** 3, behavior: "instant" });
+            if (t < 1) wake();
+            else {
+                trip = null;
+                if (!target) {
+                    try { sessionStorage.setItem("logo-refresh-top", "1"); } catch {}
+                    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+                    history.scrollRestoration = "manual";
+                    location.reload();
+                } else {
+                    target.tabIndex = -1;
+                    target.focus({ preventScroll: true });
+                }
+            }
+        }
+        if (current !== link) {
+            current?.removeAttribute("aria-current");
+            current = link;
+            current?.setAttribute("aria-current", "location");
+        }
+        pageProgress = (1 - tops[0] / height) / 0.75;
+        treeScroll?.(folding ? Math.max(pageProgress, 0.18) : pageProgress, (0.44 - bottom / height) / 0.32);
+    }
+    treeFrame?.(now);
+}
+on(window, "scroll", measure, { passive: true });
+on(window, "resize", measure);
+on(window, "pageshow", measure);
+on(document, "visibilitychange", measure);
+on(document, "toggle", measure, true);
+if (window.ResizeObserver) new ResizeObserver(measure).observe(document.body);
+measure();
+
+function interrupt() {
+    interrupted = true;
+    wake();
+    trip = null;
+}
+for (const type of ["pointerdown", "wheel", "keydown"]) {
+    on(window, type, interrupt, { passive: true, capture: true });
+}
+on(document, "click", event => {
+    interrupt();
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const target = byId(link.hash.slice(1));
+    const from = scrollY;
+    if (target) {
+        if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+        // Measure after the hero list has folded, even on an instant jump.
+        treeScroll?.(0.18, 0);
+        root.classList.add("jump");
+    }
+    trip = { target, start: performance.now(), from };
+    pageY = from;
+}, true);
+
+if (window.IntersectionObserver) {
+    const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+            const el = entry.target;
+            if (el === stage) {
+                visible = entry.isIntersecting;
+                wake();
+            } else if (entry.isIntersecting) {
+                observer.unobserve(el);
+                // Only animate items entering from below after first paint.
+                if (motion.matches || !el.seenBelow) continue;
+                const options = { duration: 220, easing };
+                el.animate?.([{ transform: "translateY(8px)" }, {}], options);
+                for (const bar of el.querySelectorAll(".bar")) {
+                    bar.animate?.([{ transform: "scaleX(0.1)" }, {}], options);
+                }
+            } else if (entry.boundingClientRect.top >= innerHeight) el.seenBelow = true;
+        }
+    });
+    observer.observe(stage);
+    all(".card, .link-row, .data-table tbody tr, .commands > li")
+        .forEach(el => observer.observe(el));
+}
+
+all(".copy").forEach(button => {
+    const code = button.previousElementSibling.querySelector("code");
+    button.hidden = false;
+    button.setAttribute("aria-label", "Copy " + code.textContent);
+    on(button, "click", async () => {
+        const status = byId("copy-status");
+        let copied = true;
+        try {
+            await navigator.clipboard.writeText(code.textContent);
+        } catch {
+            getSelection().selectAllChildren(code);
+            copied = false;
+            try { copied = document.execCommand("copy"); } catch {}
+        }
+        button.textContent = copied ? "Copied" : "Selected";
+        status.textContent = copied ? "Copied " + code.textContent : "Use your device’s Copy command on the selected text.";
+        setTimeout(() => { button.textContent = "Copy"; status.textContent = ""; }, 3000);
+    });
+});
+
+</script>
+<script>
+{{paths}}
+{{controls}}
+</script>
+<script>
+{{scene}}
+</script>
+</body>
+</html>

@@ -23,6 +23,13 @@ jobs:
             /opt/hostedtoolcache/CodeQL /usr/local/share/boost
           df -h /
       - uses: actions/checkout@v7
+      # The website takes its numbers and texts from this repository, so it must be built again
+      # when they change.
+      - name: Check the website
+        run: |
+          python3 -I site/build.py --self-test
+          python3 -I site/build.py --check
+          node --test site/tree.test.mjs
       # We fail on warnings because Lean warns about unfinished proofs.
       - uses: leanprover/lean-action@v1
         with:

@@ -1,0 +1,45 @@
+name: Website
+
+# We publish the folder `site` with GitHub Pages. In Settings, under Pages, the source must be
+# "GitHub Actions".
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website
+
+jobs:
+  deploy:
+    # Only the public repository has a website.
+    if: github.repository == 'MaxSikorski/pnp'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      # We stop here if a test fails or the page does not match the repository.
+      - name: Check the page
+        run: |
+          python3 -I site/build.py --self-test
+          python3 -I site/build.py --check
+          node --test site/tree.test.mjs
+      - name: Collect the files visitors need
+        run: |
+          mkdir _site
+          cp site/index.html site/favicon.svg site/og.png site/apple-touch-icon.png _site/
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5

@@ -5,6 +5,8 @@ the world find that proof, and I want a machine to check it, so nobody has to ta
 
 **This does not solve P vs NP.** Nothing here proves it either way. It is a Lean-checked starting point and a place to test ideas.
 
+The [website](https://maxsikorski.github.io/pnp/) explains the question with a puzzle you can try.
+
 I'm Max Sikorski. I'm a builder, not a professional mathematician. I started with the part I could check:
 is the question itself written down correctly? So I wrote P vs NP in Lean 4, proved it equivalent to our Lean version
 of Stephen Cook's official statement, and tried to break the definitions. So far we also carry over classic results

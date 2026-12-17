@@ -1,0 +1,212 @@
+[
+  {
+    "file": "AffineRung.lean",
+    "title": "Is the cycle count odd?",
+    "plain": "Our weak, known bound for three layers of arithmetic modulo two concerns testing whether the Hamiltonian cycle count is odd and says nothing about testing whether a cycle exists."
+  },
+  {
+    "file": "MoreReuse.lean",
+    "title": "How many gates can we reuse?",
+    "plain": "We show that the circuit still needs many gates when we let it reuse more of them, but the number it can reuse is still limited."
+  },
+  {
+    "file": "ReuseMass.lean",
+    "title": "Counting every read",
+    "plain": "We get a lower bound on the gate count if the number of reused gates plus the total number of times they are read stays below a limit."
+  },
+  {
+    "file": "CutWidth.lean",
+    "title": "Which values does each piece need?",
+    "plain": "We can allow unlimited reads if we cap both the number of reused gates and the number of different shared values each piece reads."
+  },
+  {
+    "file": "Hybrid.lean",
+    "title": "Guessing a few shared values",
+    "plain": "We get a lower bound by guessing the values of a few reused gates and limiting the remaining reused gates and their reads."
+  },
+  {
+    "file": "CookContract.lean",
+    "title": "Catching a changed definition",
+    "plain": "The build checks for changes to our key definitions and statements, but it does not lock down the definitions we use from other libraries."
+  },
+  {
+    "file": "BlockTail.lean",
+    "title": "When costs add up",
+    "plain": "Under certain assumptions about how costs depend on each other, we bound the chance of a high total cost, which by itself says nothing about circuits."
+  },
+  {
+    "file": "Conditional.lean",
+    "title": "What would be enough?",
+    "plain": "We use cslib-frontier to show that either of two hypotheses would imply that P and NP differ, but both hypotheses remain open."
+  },
+  {
+    "file": "Decidable.lean",
+    "title": "Getting an answer eventually",
+    "plain": "Every problem in P or NP has a procedure that always stops with the right answer, though we have no polynomial time guarantee for all of NP."
+  },
+  {
+    "file": "DegreeRung.lean",
+    "title": "Limiting repeated variables",
+    "plain": "When a polynomial matches the Hamiltonian cycle polynomial on bit inputs and few variables repeat in each term, we recover a known arithmetic circuit bound with a loss in size."
+  },
+  {
+    "file": "GridRung.lean",
+    "title": "When matching on a grid is enough",
+    "plain": "With a strict enough limit on each variable’s degree, matching the Hamiltonian cycle polynomial on a grid forces an exact match and gives no new lower bound."
+  },
+  {
+    "file": "KarpLipton.lean",
+    "title": "Small circuits for every problem in NP?",
+    "plain": "If all problems in NP had circuits of polynomial size, the polynomial hierarchy would collapse to its second level, but we have not proved the assumption."
+  },
+  {
+    "file": "LimitedReuse.lean",
+    "title": "Turning a circuit into a formula",
+    "plain": "We can copy a circuit’s work into a formula that never reuses a gate, but the size estimate doubles with each extra reused gate at a fixed circuit size."
+  },
+  {
+    "file": "Locality.lean",
+    "title": "What if a gate can ask for help?",
+    "plain": "Allowing a few gates to ask an oracle short questions rules out a stronger version of the proposed circuit bound for the minimum circuit size problem, leaving the original open."
+  },
+  {
+    "file": "Reductions.lean",
+    "title": "Turning one question into another",
+    "plain": "If we can translate a question in polynomial time without changing the answer, membership in P or NP carries back from the new problem to the original."
+  },
+  {
+    "file": "Relativization.lean",
+    "title": "Different answers with different oracles",
+    "plain": "In cslib-frontier’s model, P and NP agree with one source of instant answers and differ with another, leaving the original question open."
+  },
+  {
+    "file": "Basic.lean",
+    "title": "Writing down the question",
+    "plain": "We define P and NP for strings of bits and ask whether they contain the same problems."
+  },
+  {
+    "file": "Cook.lean",
+    "title": "Writing down Cook’s machines",
+    "plain": "We describe Cook’s machines with a single tape in Lean, leaving some choices about the tape and the starting state unchecked."
+  },
+  {
+    "file": "CookFromSingleTape.lean",
+    "title": "Reading the answer on one tape",
+    "plain": "We turn a polynomial time machine that leaves its answer under the tape head into a machine in our version of Cook’s model."
+  },
+  {
+    "file": "CookMain.lean",
+    "title": "Do the questions match?",
+    "plain": "Our question is equivalent to our Lean version of Cook’s question, which tells us nothing about the answer."
+  },
+  {
+    "file": "CookNPBroad.lean",
+    "title": "Sharing letters with the evidence",
+    "plain": "Letting the evidence use the same letters as the input leaves our version of Cook’s NP unchanged, but we have not ruled out an effect from allowing an empty alphabet for the evidence."
+  },
+  {
+    "file": "CookNPSub.lean",
+    "title": "From Cook’s checks to the library",
+    "plain": "Every problem in our version of Cook’s NP belongs to cslib-frontier’s NP when we encode the input letter by letter."
+  },
+  {
+    "file": "CookNPSup.lean",
+    "title": "From the library’s checks to Cook’s",
+    "plain": "When we encode each letter separately, every problem in cslib-frontier’s NP belongs to our version of Cook’s NP."
+  },
+  {
+    "file": "CookP.lean",
+    "title": "Comparing the definitions of P",
+    "plain": "For any finite alphabet, our version of Cook’s P agrees with cslib-frontier’s P when we encode each letter separately."
+  },
+  {
+    "file": "CslibToSingleTape.lean",
+    "title": "Reading the original letters",
+    "plain": "For a problem in cslib-frontier’s P with letters encoded separately, a machine with one tape can read the letters directly and decide the answer in polynomial time."
+  },
+  {
+    "file": "LetterCode.lean",
+    "title": "Writing a word in bits",
+    "plain": "A machine can replace each letter with its code using time and space that grow at most in proportion to the length of the word."
+  },
+  {
+    "file": "MapComputes.lean",
+    "title": "Renaming states and symbols",
+    "plain": "Giving distinct new names to a machine’s states and symbols preserves its computation within the same time and space limits."
+  },
+  {
+    "file": "Closure.lean",
+    "title": "Swapping yes and no",
+    "plain": "If a problem is in P, reversing every answer gives another problem in P."
+  },
+  {
+    "file": "Consequences.lean",
+    "title": "How few yes answers?",
+    "plain": "We carry over Mahaney’s theorem, which says P would equal NP if an NP-hard problem had only polynomially many yes inputs of each length."
+  },
+  {
+    "file": "CookSanity.lean",
+    "title": "Testing Cook’s definitions",
+    "plain": "We check simple examples and show that changing what counts as acceptance or dropping the extra time allowance can change Cook’s P."
+  },
+  {
+    "file": "CookToCslib.lean",
+    "title": "Simulating Cook’s machine",
+    "plain": "Every problem in our version of Cook’s P belongs to cslib-frontier’s P when we encode the input letter by letter."
+  },
+  {
+    "file": "CslibBridge.lean",
+    "title": "Stacks and tapes",
+    "plain": "On strings of bits, our definition of P using stacks agrees with cslib-frontier’s definition using tapes."
+  },
+  {
+    "file": "FiniteAlphabet.lean",
+    "title": "A finite set of symbols",
+    "plain": "Requiring every stack to use a finite set of symbols leaves our P and NP unchanged."
+  },
+  {
+    "file": "Inherited.lean",
+    "title": "Can we make a formula true?",
+    "plain": "We carry over Cook–Levin to show that P equals NP exactly when we can decide in polynomial time whether a Boolean formula can be made true."
+  },
+  {
+    "file": "Mutants.lean",
+    "title": "Breaking the definitions on purpose",
+    "plain": "Each mistake we tried either lets in every problem or leaves only problems that always give the same answer."
+  },
+  {
+    "file": "NPBridge.lean",
+    "title": "Comparing the definitions of NP",
+    "plain": "Our NP and cslib-frontier’s NP agree even though we allow shorter evidence and the library asks for an exact length."
+  },
+  {
+    "file": "NPConv.lean",
+    "title": "Packing the input and its evidence",
+    "plain": "We can translate between our way of writing an input with its evidence and cslib-frontier’s way in polynomial time."
+  },
+  {
+    "file": "OutsideNP.lean",
+    "title": "A question outside NP",
+    "plain": "We use cslib-frontier to show that every problem in P is in NP and that deciding whether a machine stops on its own description is outside NP."
+  },
+  {
+    "file": "OutsideP.lean",
+    "title": "A question outside P",
+    "plain": "We use cslib-frontier’s example of a problem outside P to catch broken definitions that let every problem in."
+  },
+  {
+    "file": "Sanity.lean",
+    "title": "Reading the first bit",
+    "plain": "Our P includes the test for a string starting with a one, but a broken version that treats every input alike loses it."
+  },
+  {
+    "file": "SingleTapeDecider.lean",
+    "title": "From many tapes to one",
+    "plain": "We use cslib-frontier to simulate a machine with several tapes on a single tape and keep a polynomial time bound if we started with one."
+  },
+  {
+    "file": "TM2Recode.lean",
+    "title": "Reading letters in place of bits",
+    "plain": "If a program runs in polynomial time on fixed-length codes, a machine can translate the letters first and still finish in polynomial time."
+  }
+]
