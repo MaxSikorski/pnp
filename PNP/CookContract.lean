@@ -21,6 +21,13 @@ public import PNP.BlockTail
 public import PNP.CutWidth
 public import PNP.Hybrid
 import PNP.AffineRung
+import PNP.MoreReuseEventually
+import PNP.ReuseLadder
+import PNP.ReuseDepth
+import PNP.ReuseDepthSharp
+import PNP.ReuseSupport
+import PNP.ReuseDepthH
+import PNP.DieThenShrink
 
 /-!
 # Statement guard for the Cook bridge
@@ -58,6 +65,9 @@ statement that the headline rests on, `lake build` (and so CI) fails:
 * more reuse (`MoreReuse.lean`): the cubic MCSP slice, both circuit size bounds, and the circuit
   meeting the one-third reuse cap (frozen 2026-12-09), and the circuit with exactly `26 t` reused
   gates (added later, together with its proof);
+* more reuse at every large arity (`MoreReuseEventually.lean`, frozen 2026-12-18): both circuit
+  size bounds at every large arity, the two earlier bounds recovered from them, and the circuit
+  with exactly `7 u` reused gates;
 * reuse mass (`ReuseMass.lean`, frozen 2026-12-09), including the total reads of reused gates,
   both circuit size bounds, and the circuit with exactly `(396 u) ^ 2` reused gates;
 * the block tail bound (`BlockTail.lean`, frozen 2026-12-12), including the bodies of `Factors`,
@@ -68,7 +78,29 @@ statement that the headline rests on, `lake build` (and so CI) fails:
   both circuit size bounds, the cases with no heavy or no light gates, and both witnesses;
 * the depth-three rung (`AffineRung.lean`, frozen 2026-12-15): its ten statements, the bodies of
   `SumOfAffineProducts`, `ringMatrix` and `Approximable`, and below them `genericMatrix`,
-  `modGate`, `lowDegree`, `monomial`, `bitVal` and `weight`.
+  `modGate`, `lowDegree`, `monomial`, `bitVal` and `weight`;
+* the reuse ladder (`ReuseLadder.lean`, frozen 2026-12-18), including the bodies of `threshold`,
+  `MCSPHardOn` (at arbitrarily large arities) and `InLadder`, the bounds under the caps, the
+  depth-one class, the witnesses, what P = NP would force and what would suffice for the
+  fixed-cutoff hypothesis;
+* reuse depth one (`ReuseDepth.lean`, frozen 2026-12-17), including the bodies of `DepthOne`,
+  `rounds`, `expand` and `cut`, the budget, both circuit size bounds, the lemmas below them,
+  `depthOne_toCircuit` and both witness circuits;
+* sharp reuse depth one (`ReuseDepthSharp.lean`, frozen 2026-12-18), including the body of
+  `wideRounds`, the budget, the circuit size bounds, the lemmas below them and both witness
+  circuits;
+* reuse support (`ReuseSupport.lean`, frozen 2026-12-18), including the body of `reuseSupport`
+  and, below it, cslib-frontier's `Program.gateSupport` and cslib's `supportInterpretation`; the
+  budget, both circuit size bounds, the lemmas below them, the two empty-support facts and both
+  witness circuits;
+* reuse depth `h` (`ReuseDepthH.lean`, frozen 2026-12-18), including the bodies of `Layered`,
+  `ReuseDepthLE`, `elapsed` (both equations), `Budget`, `Stable` and `price`; the budget, the
+  circuit size bounds at reuse depth two, the lemmas below them, the three depth facts and both
+  witness circuits;
+* the two facts about MCSP (`DieThenShrink.lean`, frozen 2026-12-18), including the bodies of
+  `Seeds`, `rounds`, `AcceptsCentres`, `Sparse`, `p`, `Dead`, `badFree`, `Fits` and `centreTest`,
+  below them `polynomialRestrictionCutoff`, `EssentialAt` and the membership lemmas of
+  `acceptingTables` and `essentialPositions`, and all twenty-two statements.
 
 Not pinned here: other definitions from Mathlib and cslib-frontier (Mathlib's machines, cslib's P
 and NP, `encList`, `encFinite`, `DecidableInTimeO`, `encCNF`, circuit size itself);
@@ -591,6 +623,39 @@ example (t : ℕ) (ht : 1 ≤ t) : ∃ c : Circuit signature (2 ^ (99 * t)) 1,
 
 end MoreReuse
 
+/-! ## More reuse at every large arity (`MoreReuseEventually.lean`, frozen 2026-12-18) -/
+
+section MoreReuseEventually
+
+open Cslib Cslib.Circuits Cslib.Circuits.Boolean Cslib.MCSP Filter
+open PNP.MoreReuse PNP.LimitedReuse
+
+example : ∀ᶠ m in atTop, ∀ c : Circuit signature (2 ^ m) 1,
+    c.Computes interpretation (single (M m)) →
+      20 * (reusedGates c).card ≤ 7 * m →
+        (2 ^ m : ℕ) ^ 100 ≤ c.size ^ 99 :=
+  pow_hundred_le_of_reusedGates_seven_twentieths
+example : ∀ᶠ m in atTop, ∀ c : Circuit signature (2 ^ m) 1,
+    c.Computes interpretation (single (M m)) →
+      25 * (reusedGates c).card ≤ 7 * m →
+        (2 ^ m : ℕ) ^ 13 ≤ c.size ^ 12 :=
+  pow_thirteen_le_of_reusedGates_eventually
+example : ∃ᶠ m in atTop, ∀ c : Circuit signature (2 ^ m) 1,
+    c.Computes interpretation (single (M m)) →
+      3 * (reusedGates c).card ≤ m →
+        (2 ^ m : ℕ) ^ 100 ≤ c.size ^ 99 :=
+  reusedGates_third_of_seven_twentieths
+example : ∃ᶠ m in atTop, ∀ c : Circuit signature (2 ^ m) 1,
+    c.Computes interpretation (single (M m)) →
+      99 * (reusedGates c).card ≤ 26 * m →
+        (2 ^ m : ℕ) ^ 13 ≤ c.size ^ 12 :=
+  reusedGates_twentySix_of_eventually
+example (u : ℕ) (hu : 1 ≤ u) : ∃ c : Circuit signature (2 ^ (20 * u)) 1,
+    c.Computes interpretation (single (M (20 * u))) ∧ (reusedGates c).card = 7 * u :=
+  exists_circuit_beyond_third_cap u hu
+
+end MoreReuseEventually
+
 /-! ## Reuse mass (`ReuseMass.lean`, frozen 2026-12-09) -/
 
 section ReuseMass
@@ -786,5 +851,842 @@ example (u : ℕ) (hu : 138 ≤ u) :
   exists_circuit_beyond_both_caps u hu
 
 end Hybrid
+
+/-! ## Reuse ladder (`ReuseLadder.lean`, frozen 2026-12-18) -/
+
+section ReuseLadder
+
+open Cslib.Circuits Cslib.Circuits.Boolean Cslib.MCSP Filter
+open PNP.MoreReuse PNP.LimitedReuse PNP.ReuseMass PNP.CutWidth PNP.ReuseLadder
+
+example (c m : ℕ) :
+    threshold c m = 2 ^ m * c * (m + polynomialRestrictionCutoff 16 m + 1) ^ c := rfl
+example (P : CircuitClass) :
+    MCSPHardOn P = ∀ c > 0, ∃ᶠ m in atTop, ∀ C : Circuit signature (2 ^ m) 1,
+      C.Computes interpretation (single (M m)) → P m C → threshold c m < C.size := rfl
+example : InLadder = fun m C =>
+    (reusedGates C).card + reusedFanOut C ≤ 2 ^ (300 * (m / 396) - 7) ∨
+    (∃ k, CutWidthLE C k ∧ (reusedGates C).card ≤ m ^ 2 ∧ 2 ^ k ≤ m) ∨
+    (∃ H ⊆ reusedGates C, 6 * H.card ≤ m ∧
+      128 * lightMass C H ≤ 2 ^ (86 * (m / 564))) := rfl
+example : CircuitClass = (∀ m : ℕ, Circuit signature (2 ^ m) 1 → Prop) := rfl
+
+example : MCSPHardOn (fun _ _ => True) ↔ PNP.Conditional.MCSPHardAtCutoff :=
+  mcspHardOn_all_iff
+example {P : CircuitClass} :
+    MCSPHardOn P ↔ ∀ c > 0, ∀ n, ∃ m ≥ n, ∀ C : Circuit signature (2 ^ m) 1,
+      C.Computes interpretation (single (M m)) → P m C → threshold c m < C.size :=
+  mcspHardOn_iff_forall_exists_ge
+example {P Q : CircuitClass} (h : ∀ m C, P m C → Q m C) : MCSPHardOn Q → MCSPHardOn P :=
+  MCSPHardOn.mono h
+example : MCSPHardOn (fun _ _ => True) → ¬ PNP.PvsNP :=
+  not_PvsNP_of_mcspHardOn_all
+example : MCSPHardOn (fun _ _ => True) → ¬ PNP.Cook.PvsNP :=
+  not_CookPvsNP_of_mcspHardOn_all
+example {a b : ℕ} (hab : b < a) (c : ℕ) :
+    ∀ᶠ m : ℕ in atTop, threshold c m ^ b < (2 ^ m : ℕ) ^ a :=
+  eventually_threshold_pow_lt hab c
+example {a b : ℕ} (hab : b < a) {P : CircuitClass}
+    (h : ∃ᶠ m in atTop, ∀ C : Circuit signature (2 ^ m) 1,
+      C.Computes interpretation (single (M m)) → P m C → (2 ^ m) ^ a ≤ C.size ^ b) :
+    MCSPHardOn P :=
+  mcspHardOn_of_frequently_pow hab h
+example : MCSPHardOn (fun m C => 3 * (reusedGates C).card ≤ m) :=
+  mcspHardOn_reusedGates
+example :
+    MCSPHardOn (fun m C => (reusedGates C).card + reusedFanOut C ≤ 2 ^ (300 * (m / 396) - 7)) :=
+  mcspHardOn_reuseMass
+example :
+    MCSPHardOn (fun m C => ∃ k,
+      CutWidthLE C k ∧ (reusedGates C).card ≤ m ^ 2 ∧ 2 ^ k ≤ m) :=
+  mcspHardOn_cutWidth
+example (m : ℕ) (hm : 1 ≤ m) :
+    ∃ C : Circuit signature (2 ^ m) 1, C.Computes interpretation (single (M m)) ∧
+      ∃ k, CutWidthLE C k ∧ (reusedGates C).card ≤ m ^ 2 ∧ 2 ^ k ≤ m :=
+  exists_circuit_cutWidth m hm
+example : MCSPHardOn (fun m C => ∃ H ⊆ reusedGates C,
+    6 * H.card ≤ m ∧ 128 * lightMass C H ≤ 2 ^ (86 * (m / 564))) :=
+  mcspHardOn_hybrid
+example :
+    MCSPHardOn (fun m C => PNP.ReuseDepth.DepthOne C ∧ (reusedGates C).card ≤ m ^ 2) :=
+  mcspHardOn_depthOne
+example (m : ℕ) :
+    ∃ C : Circuit signature (2 ^ m) 1, C.Computes interpretation (single (M m)) ∧
+      PNP.ReuseDepth.DepthOne C ∧ (reusedGates C).card ≤ m ^ 2 :=
+  exists_circuit_depthOne m
+example (v : ℕ) (hv : 5 ≤ v) (C : Circuit signature (2 ^ (18612 * v)) 1)
+    (hC : C.Computes interpretation (single (M (18612 * v))))
+    (h : InLadder (18612 * v) C) : (2 ^ (18612 * v)) ^ 13 ≤ C.size ^ 12 :=
+  pow_thirteen_le_of_inLadder v hv C hC h
+example : MCSPHardOn InLadder :=
+  mcspHardOn_inLadder
+example {m : ℕ} (C : Circuit signature (2 ^ m) 1)
+    (h : 6 * (reusedGates C).card ≤ m) : InLadder m C :=
+  inLadder_of_reusedGates_sixth C h
+example (m : ℕ) :
+    ∃ C : Circuit signature (2 ^ m) 1, C.Computes interpretation (single (M m)) ∧
+      InLadder m C :=
+  exists_circuit_inLadder m
+example (v : ℕ) (hv : 5 ≤ v) :
+    ∃ C : Circuit signature (2 ^ (18612 * v)) 1,
+      C.Computes interpretation (single (M (18612 * v))) ∧ InLadder (18612 * v) C ∧
+        1 ≤ (reusedGates C).card :=
+  exists_circuit_inLadder_reused v hv
+
+example (c : ℕ) :
+    ∀ᶠ v in atTop, ∀ C : Circuit signature (2 ^ (18612 * v)) 1,
+      C.Computes interpretation (single (M (18612 * v))) →
+        C.size ≤ threshold c (18612 * v) → ¬ InLadder (18612 * v) C :=
+  not_inLadder_of_size_le c
+example (h : PNP.PvsNP) :
+    ∃ c > 0, ∀ m : ℕ, ∃ C : Circuit signature (2 ^ m) 1,
+      C.Computes interpretation (single (M m)) ∧ C.size ≤ threshold c m :=
+  exists_small_circuits_of_PvsNP h
+example (h : PNP.PvsNP) :
+    ∃ c > 0, ∀ᶠ v in atTop,
+      (∃ C : Circuit signature (2 ^ (18612 * v)) 1,
+        C.Computes interpretation (single (M (18612 * v))) ∧
+          C.size ≤ threshold c (18612 * v)) ∧
+      ∀ C : Circuit signature (2 ^ (18612 * v)) 1,
+        C.Computes interpretation (single (M (18612 * v))) →
+          C.size ≤ threshold c (18612 * v) → ¬ InLadder (18612 * v) C :=
+  reuse_forced_of_PvsNP h
+example (h : PNP.Cook.PvsNP) :
+    ∃ c > 0, ∀ᶠ v in atTop,
+      (∃ C : Circuit signature (2 ^ (18612 * v)) 1,
+        C.Computes interpretation (single (M (18612 * v))) ∧
+          C.size ≤ threshold c (18612 * v)) ∧
+      ∀ C : Circuit signature (2 ^ (18612 * v)) 1,
+        C.Computes interpretation (single (M (18612 * v))) →
+          C.size ≤ threshold c (18612 * v) → ¬ InLadder (18612 * v) C :=
+  reuse_forced_of_CookPvsNP h
+
+example (h : ∃ᶠ v in atTop, ∃ C : Circuit signature (2 ^ (18612 * v)) 1,
+    C.Computes interpretation (single (M (18612 * v))) ∧
+    (∀ C' : Circuit signature (2 ^ (18612 * v)) 1,
+      C'.Computes interpretation (single (M (18612 * v))) → C.size ≤ C'.size) ∧
+    InLadder (18612 * v) C) : PNP.Conditional.MCSPHardAtCutoff :=
+  mcspHardAtCutoff_of_frequently_smallest_inLadder h
+example (h : ∃ᶠ v in atTop, ∃ C : Circuit signature (2 ^ (18612 * v)) 1,
+    C.Computes interpretation (single (M (18612 * v))) ∧
+    (∀ C' : Circuit signature (2 ^ (18612 * v)) 1,
+      C'.Computes interpretation (single (M (18612 * v))) → C.size ≤ C'.size) ∧
+    InLadder (18612 * v) C) : ¬ PNP.PvsNP :=
+  not_PvsNP_of_frequently_smallest_inLadder h
+
+end ReuseLadder
+
+/-! ## Reuse depth one (`ReuseDepth.lean`, frozen 2026-12-17) -/
+
+section ReuseDepth
+
+open Cslib Cslib.Circuits Cslib.Circuits.Boolean Cslib.MCSP Cslib.BitString Filter
+open PNP.LimitedReuse PNP.LimitedReuse.GuessCheck PNP.CutWidth PNP.ReuseDepth
+open scoped BigOperators
+
+example {n : ℕ} (c : Circuit signature n 1) :
+    DepthOne c = (∀ g ∈ reusedGates c, ∀ i,
+      cutSources c ((c.program.lines g).wires i) = ∅) := rfl
+example {m r : ℕ} (hm : 32 < m) (ks : Fin r → Fin (2 ^ 48) → BinaryField m) :
+    rounds hm ks = polynomialRestrictions (by omega) ⟨32, hm⟩ (List.ofFn ks) := rfl
+example {n : ℕ} (c : Circuit signature n 1) (R : Finset (Fin c.size)) (τ : R → Bool)
+    (g : Fin c.size) :
+    expand c R τ g =
+      .gate (c.program.lines g).op fun a => cut c R τ ((c.program.lines g).wires a) :=
+  rfl
+example {n : ℕ} (c : Circuit signature n 1) (R : Finset (Fin c.size)) (τ : R → Bool)
+    (i : Fin n) :
+    cut c R τ (.input i) = .input i :=
+  cut.eq_1 c R τ i
+example {n : ℕ} (c : Circuit signature n 1) (R : Finset (Fin c.size)) (τ : R → Bool)
+    (g : Fin c.size) :
+    cut c R τ (.gate g) = if h : g ∈ R then .const (τ ⟨g, h⟩)
+      else .gate (c.program.lines g).op fun a => cut c R τ ((c.program.lines g).wires a) :=
+  cut.eq_2 c R τ g
+
+example {n : ℕ} {c : Circuit signature n 1} (hd : DepthOne c)
+    (τ ν : reusedGates c → Bool) {g} (hg : g ∈ reusedGates c) :
+    expand c (reusedGates c) τ g = expand c (reusedGates c) ν g :=
+  expand_congr_of_depthOne hd τ ν hg
+example {n : ℕ} {c : Circuit signature n 1} (hd : DepthOne c)
+    (τ : reusedGates c → Bool) {g} (hg : g ∈ reusedGates c) (x : BitString n) :
+    (expand c (reusedGates c) τ g).eval interpretation x =
+      c.program.trace interpretation x (.gate g) :=
+  expand_computes_of_depthOne hd τ hg x
+example {n : ℕ} (c : Circuit signature n 1) (R : Finset (Fin c.size))
+    (τ ν : R → Bool) (S : Finset (Fin n)) (w : Wire n c.size) :
+    (cut c R τ w).leafSizeIn S = (cut c R ν w).leafSizeIn S :=
+  cut_leafSizeIn_congr c R τ ν S w
+example {n : ℕ} (c : Circuit signature n 1) (τ : reusedGates c → Bool) :
+    (∑ g : reusedGates c, (expand c (reusedGates c) τ g.val).leafSize) +
+      (cut c (reusedGates c) τ (c.outputs 0)).leafSize ≤ 2 * c.size + 1 :=
+  pieces_leafSize_le c τ
+example {n : ℕ} (c : Circuit signature n 1) {f : BooleanFunction n}
+    (hc : c.Computes interpretation (single f)) (ρ : PartialAssignment (Fin n))
+    (τ : reusedGates c → Bool)
+    (hτ : ∀ g : reusedGates c, ∀ x, c.program.trace interpretation (ρ.fill x) (.gate g.val) = τ g) :
+    f ∘ ρ.fill = (cut c (reusedGates c) τ (c.outputs 0)).eval interpretation ∘ ρ.fill :=
+  output_eq_cut_of_constant c hc ρ τ hτ
+example {m : ℕ} (hm : 32 < m) {r s : ℕ} (ks : Fin r → Fin (2 ^ 48) → BinaryField m)
+    (ls : Fin s → Fin (2 ^ 48) → BinaryField m) :
+    (rounds hm (Fin.append ks ls)).fill = (rounds hm ks).fill ∘ (rounds hm ls).fill ∧
+    (rounds hm (Fin.append ks ls)).free = (rounds hm ks).free ∩ (rounds hm ls).free :=
+  rounds_append hm ks ls
+example {m : ℕ} (hm : 32 < m) (r : ℕ) (w : Fin (2 ^ m) → ℕ) :
+    (𝔼 ks : Fin r → Fin (2 ^ 48) → BinaryField m,
+      ((∑ i ∈ (rounds hm ks).free, w i : ℕ) : ℚ≥0)) =
+        ((2 : ℚ≥0) ^ 32)⁻¹ ^ r * (∑ i, w i : ℕ) :=
+  expect_sum_free hm r w
+example {m : ℕ} (hm : 32 < m) (s : ℕ) (f : BooleanFunction (2 ^ m)) :
+    (𝔼 ks : Fin s → Fin (2 ^ 48) → BinaryField m,
+      (formulaSize (f ∘ (rounds hm ks).fill) : ℚ≥0)) ≤
+        (19 / 2 ^ 48 : ℚ≥0) ^ s * formulaSize f + 8 :=
+  shrink_rounds hm s f
+open Classical in
+example {m : ℕ} (hm : 32 < m) {r t : ℕ} (ht : t ≤ r) {ι : Type} [Fintype ι]
+    (G : ι → Formula signature (2 ^ m)) :
+    (𝔼 ks : Fin r → Fin (2 ^ 48) → BinaryField m,
+      if ∃ i x y, (G i).eval interpretation ((rounds hm ks).fill x) ≠
+          (G i).eval interpretation ((rounds hm ks).fill y) then (1 : ℚ≥0) else 0) ≤
+      ((2 : ℚ≥0) ^ 32)⁻¹ ^ t *
+        ((19 / 2 ^ 48 : ℚ≥0) ^ (r - t) * (∑ i, (G i).leafSize : ℕ) + 8 * Fintype.card ι) :=
+  kill_rounds hm ht G
+example {m : ℕ} (hm : 32 < m) (r : ℕ) :
+    (𝔼 ks : Fin r → Fin (2 ^ 48) → BinaryField m, ((rounds hm ks).free.card : ℚ≥0) ^ 2) ≤
+      (2 ^ m * ((2 : ℚ≥0) ^ 32)⁻¹ ^ r) ^ 2 + 2 ^ m * ((2 : ℚ≥0) ^ 32)⁻¹ ^ r :=
+  expect_card_free_sq_le hm r
+example {m : ℕ} (hm : 32 < m) (r : ℕ) (bad : (Fin r → Fin (2 ^ 48) → BinaryField m) → Prop)
+    [DecidablePred bad] :
+    (𝔼 ks, if bad ks then ((rounds hm ks).free.card : ℚ≥0) else 0) ≤
+      2 * (2 ^ m * ((2 : ℚ≥0) ^ 32)⁻¹ ^ r) * (𝔼 ks, if bad ks then (1 : ℚ≥0) else 0) + 1 :=
+  bad_free_le hm r bad
+example {m : ℕ} (hm : 32 < m) {r : ℕ} (hr : r ≤ m) (ks : Fin r → Fin (2 ^ 48) → BinaryField m) :
+    (rounds hm ks).free.card ≤ formulaSize (PNP.MoreReuse.M m ∘ (rounds hm ks).fill) +
+      computableFunctionsLogBound m (polynomialRestrictionCutoff 16 m) :=
+  card_free_le_description hm hr ks
+example {m : ℕ} (hm : 32 < m) (r s t : ℕ) (ht : t ≤ r) (hrs : r + s ≤ m)
+    (c : Circuit signature (2 ^ m) 1)
+    (hc : c.Computes interpretation (single (PNP.MoreReuse.M m))) (hd : DepthOne c) :
+    2 ^ (m + 32 * t + 48 * (s + (r - t))) ≤
+      19 ^ s * 2 ^ (32 * (s + t) + 48 * (r - t)) * (2 * c.size + 1) +
+      2 * 2 ^ m * 19 ^ (r - t) * 2 ^ (48 * s) * (2 * c.size + 1) +
+      16 * 2 ^ m * 2 ^ (48 * (s + (r - t))) * (reusedGates c).card +
+      (9 + computableFunctionsLogBound m (polynomialRestrictionCutoff 16 m)) *
+        2 ^ (32 * (r + s + t) + 48 * (s + (r - t))) :=
+  depthOne_budget hm r s t ht hrs c hc hd
+example (u S b : ℕ) (hu : 1 ≤ u) (hb : b ≤ (5859 * u) ^ 2)
+    (h : 2 ^ (5859 * u + 32 * u + 48 * (36 * u + (144 * u - u))) ≤
+      19 ^ (36 * u) * 2 ^ (32 * (36 * u + u) + 48 * (144 * u - u)) * (2 * S + 1) +
+      2 * 2 ^ (5859 * u) * 19 ^ (144 * u - u) * 2 ^ (48 * (36 * u)) * (2 * S + 1) +
+      16 * 2 ^ (5859 * u) * 2 ^ (48 * (36 * u + (144 * u - u))) * b +
+      (9 + computableFunctionsLogBound (5859 * u) (polynomialRestrictionCutoff 16 (5859 * u))) *
+        2 ^ (32 * (144 * u + 36 * u + u) + 48 * (36 * u + (144 * u - u)))) :
+    (2 ^ (5859 * u) : ℕ) ^ 15 ≤ S ^ 14 :=
+  pow_fifteen_of_budget u S b hu hb h
+example (u : ℕ) (hu : 1 ≤ u)
+    (c : Circuit signature (2 ^ (5859 * u)) 1)
+    (hc : c.Computes interpretation (single (PNP.MoreReuse.M (5859 * u))))
+    (hd : DepthOne c) (hb : (reusedGates c).card ≤ (5859 * u) ^ 2) :
+    (2 ^ (5859 * u) : ℕ) ^ 15 ≤ c.size ^ 14 :=
+  pow_fifteen_depthOne u hu c hc hd hb
+example :
+    ∃ᶠ m in atTop, ∀ c : Circuit signature (2 ^ m) 1,
+      c.Computes interpretation (single (PNP.MoreReuse.M m)) → DepthOne c →
+        (reusedGates c).card ≤ m ^ 2 → (2 ^ m : ℕ) ^ 15 ≤ c.size ^ 14 :=
+  frequently_pow_fifteen_depthOne
+example {n : ℕ} (F : Formula signature n) : DepthOne F.toCircuit :=
+  depthOne_toCircuit F
+example (u : ℕ) (hu : 1 ≤ u) :
+    ∃ c : Circuit signature (2 ^ (5859 * u)) 1,
+      c.Computes interpretation (single (PNP.MoreReuse.M (5859 * u))) ∧ DepthOne c ∧
+        (reusedGates c).card ≤ (5859 * u) ^ 2 :=
+  exists_circuit_meets_depthOne_caps u hu
+example (u : ℕ) (hu : 1 ≤ u) :
+    ∃ c : Circuit signature (2 ^ (5859 * u)) 1,
+      c.Computes interpretation (single (PNP.MoreReuse.M (5859 * u))) ∧ DepthOne c ∧
+        (reusedGates c).card = (5859 * u) ^ 2 ∧
+        (∀ g ∈ reusedGates c, 2 ^ (5859 * u) ≤ readCount c (.gate g)) ∧
+        5859 * u < 3 * (reusedGates c).card ∧
+        2 ^ (300 * (5859 * u / 396) - 7) <
+          (reusedGates c).card + PNP.ReuseMass.reusedFanOut c ∧
+        (∀ k, CutWidthLE c k → (5859 * u) ^ 2 ≤ k) ∧
+        (∀ H ⊆ reusedGates c, 6 * H.card ≤ 5859 * u →
+          2 ^ (86 * (5859 * u / 564)) < 128 * PNP.ReuseMass.lightMass c H) :=
+  exists_circuit_beyond_earlier_caps u hu
+
+end ReuseDepth
+
+/-! ## Sharp reuse depth one (`ReuseDepthSharp.lean`, frozen 2026-12-18) -/
+
+section ReuseDepthSharp
+
+open Cslib Cslib.Circuits Cslib.Circuits.Boolean Cslib.MCSP PNP.LimitedReuse PNP.ReuseDepth
+open Cslib.BitString PNP.ReuseDepthSharp
+open scoped BigOperators
+
+example {m r : ℕ} (hm : 32 < m) (ks : Fin r → Fin (2 ^ 50) → BinaryField m) :
+    wideRounds hm ks = polynomialRestrictions (by omega) ⟨32, hm⟩ (List.ofFn ks) := rfl
+
+example {n : ℕ} {ι Y : Type*} [Fintype ι] [Fintype Y]
+    [DecidableEq Y] [Nonempty Y] {h : ι → Fin n → Y} {d : ℕ}
+    (hh : Probability.IsKWiseIndependentHash d h) (decode : Y → Option Bool)
+    {P q : ℚ≥0} (hP : 1 ≤ P) (hn : P ^ 2 ≤ n) (hdP : 4 * P ^ 3 ≤ d)
+    (hp : (𝔼 y, if decode y = none then (1 : ℚ≥0) else 0) = (P ^ 2)⁻¹)
+    (hq : ∀ b : Bool, (𝔼 y, if decode y = some b then (1 : ℚ≥0) else 0) = q)
+    (f : BooleanFunction n) :
+    (𝔼 i, (formulaSize (f ∘ PartialAssignment.fill (fun j => decode (h i j))) : ℚ≥0)) ≤
+      (8 / P ^ 3) * formulaSize f + 2 :=
+  expect_formulaSize_comp_hashFill_le_eight hh decode hP hn hdP hp hq f
+example {m : ℕ} (hm : 32 < m) {r s : ℕ}
+    (ks : Fin r → Fin (2 ^ 50) → BinaryField m) (ls : Fin s → Fin (2 ^ 50) → BinaryField m) :
+    (wideRounds hm (Fin.append ks ls)).fill = (wideRounds hm ks).fill ∘ (wideRounds hm ls).fill ∧
+    (wideRounds hm (Fin.append ks ls)).free =
+      (wideRounds hm ks).free ∩ (wideRounds hm ls).free :=
+  wideRounds_append hm ks ls
+example {m : ℕ} (hm : 32 < m) (r : ℕ) (w : Fin (2 ^ m) → ℕ) :
+    (𝔼 ks : Fin r → Fin (2 ^ 50) → BinaryField m,
+      ((∑ i ∈ (wideRounds hm ks).free, w i : ℕ) : ℚ≥0)) =
+        ((2 : ℚ≥0) ^ 32)⁻¹ ^ r * (∑ i, w i : ℕ) :=
+  expect_sum_free_wide hm r w
+example {m : ℕ} (hm : 32 < m) (s : ℕ) (f : BooleanFunction (2 ^ m)) :
+    (𝔼 ks : Fin s → Fin (2 ^ 50) → BinaryField m,
+      (formulaSize (f ∘ (wideRounds hm ks).fill) : ℚ≥0)) ≤
+        (8 / 2 ^ 48 : ℚ≥0) ^ s * formulaSize f + 4 :=
+  shrink_wideRounds hm s f
+open Classical in
+example {m : ℕ} (hm : 32 < m) {r t : ℕ} (ht : t ≤ r) {ι : Type} [Fintype ι]
+    (G : ι → Formula signature (2 ^ m)) :
+    (𝔼 ks : Fin r → Fin (2 ^ 50) → BinaryField m,
+      if ∃ i x y, (G i).eval interpretation ((wideRounds hm ks).fill x) ≠
+          (G i).eval interpretation ((wideRounds hm ks).fill y) then (1 : ℚ≥0) else 0) ≤
+      ((2 : ℚ≥0) ^ 32)⁻¹ ^ t *
+        ((8 / 2 ^ 48 : ℚ≥0) ^ (r - t) * (∑ i, (G i).leafSize : ℕ) + 4 * Fintype.card ι) :=
+  kill_wideRounds hm ht G
+example {m : ℕ} (hm : 32 < m) (r : ℕ) :
+    (𝔼 ks : Fin r → Fin (2 ^ 50) → BinaryField m, ((wideRounds hm ks).free.card : ℚ≥0) ^ 2) ≤
+      (2 ^ m * ((2 : ℚ≥0) ^ 32)⁻¹ ^ r) ^ 2 + 2 ^ m * ((2 : ℚ≥0) ^ 32)⁻¹ ^ r :=
+  expect_card_free_sq_le_wide hm r
+example {m : ℕ} (hm : 32 < m) (r : ℕ)
+    (bad : (Fin r → Fin (2 ^ 50) → BinaryField m) → Prop) [DecidablePred bad] :
+    (𝔼 ks, if bad ks then ((wideRounds hm ks).free.card : ℚ≥0) else 0) ≤
+      2 * (2 ^ m * ((2 : ℚ≥0) ^ 32)⁻¹ ^ r) * (𝔼 ks, if bad ks then (1 : ℚ≥0) else 0) + 1 :=
+  bad_free_le_wide hm r bad
+example {m : ℕ} (hm : 32 < m) {r : ℕ} (hr : 4 * r ≤ m)
+    (ks : Fin r → Fin (2 ^ 50) → BinaryField m) :
+    (wideRounds hm ks).free.card ≤ formulaSize (PNP.MoreReuse.M m ∘ (wideRounds hm ks).fill) +
+      computableFunctionsLogBound m (polynomialRestrictionCutoff 16 m) :=
+  card_free_le_description_wide hm hr ks
+example {m : ℕ} (hm : 32 < m) (r s t : ℕ) (ht : t ≤ r)
+    (hrs : 4 * (r + s) ≤ m)
+    (c : Circuit signature (2 ^ m) 1)
+    (hc : c.Computes interpretation (single (PNP.MoreReuse.M m))) (hd : DepthOne c) :
+    2 ^ (m + 32 * t + 48 * (s + (r - t))) ≤
+      8 ^ s * 2 ^ (32 * (s + t) + 48 * (r - t)) * (2 * c.size + 1) +
+      2 * 2 ^ m * 8 ^ (r - t) * 2 ^ (48 * s) * (2 * c.size + 1) +
+      16 * 2 ^ m * 2 ^ (48 * (s + (r - t))) * (reusedGates c).card +
+      (9 + computableFunctionsLogBound m (polynomialRestrictionCutoff 16 m)) *
+        2 ^ (32 * (r + s + t) + 48 * (s + (r - t))) :=
+  depthOne_budget_sharp hm r s t ht hrs c hc hd
+example (u S b : ℕ) (hu : 4 ≤ u) (hb : b ≤ (4800 * u) ^ 2)
+    (h : 2 ^ (4800 * u + 32 * u + 48 * (32 * u + (117 * u - u))) ≤
+      8 ^ (32 * u) * 2 ^ (32 * (32 * u + u) + 48 * (117 * u - u)) * (2 * S + 1) +
+      2 * 2 ^ (4800 * u) * 8 ^ (117 * u - u) * 2 ^ (48 * (32 * u)) * (2 * S + 1) +
+      16 * 2 ^ (4800 * u) * 2 ^ (48 * (32 * u + (117 * u - u))) * b +
+      (9 + computableFunctionsLogBound (4800 * u) (polynomialRestrictionCutoff 16 (4800 * u))) *
+        2 ^ (32 * (117 * u + 32 * u + u) + 48 * (32 * u + (117 * u - u)))) :
+    (2 ^ (4800 * u) : ℕ) ^ 13 ≤ S ^ 12 :=
+  pow_thirteen_of_budget u S b hu hb h
+example (u : ℕ) (hu : 4 ≤ u)
+    (c : Circuit signature (2 ^ (4800 * u)) 1)
+    (hc : c.Computes interpretation (single (PNP.MoreReuse.M (4800 * u))))
+    (hd : DepthOne c) (hb : (reusedGates c).card ≤ (4800 * u) ^ 2) :
+    (2 ^ (4800 * u) : ℕ) ^ 13 ≤ c.size ^ 12 :=
+  pow_thirteen_depthOne u hu c hc hd hb
+example :
+    ∃ᶠ m in Filter.atTop, ∀ c : Circuit signature (2 ^ m) 1,
+      c.Computes interpretation (single (PNP.MoreReuse.M m)) → DepthOne c →
+        (reusedGates c).card ≤ m ^ 2 → (2 ^ m : ℕ) ^ 13 ≤ c.size ^ 12 :=
+  frequently_pow_thirteen_depthOne
+example (u : ℕ) (hu : 4 ≤ u)
+    (c : Circuit signature (2 ^ (4800 * u)) 1)
+    (hc : c.Computes interpretation (single (PNP.MoreReuse.M (4800 * u))))
+    (hd : DepthOne c) (hb : (reusedGates c).card ≤ (4800 * u) ^ 2) :
+    ¬ c.size ^ 12 < 2 ^ (4800 * u * 13) :=
+  not_lt_pow_thirteen_depthOne u hu c hc hd hb
+example (u : ℕ) (hu : 4 ≤ u) :
+    ∃ c : Circuit signature (2 ^ (4800 * u)) 1,
+      c.Computes interpretation (single (PNP.MoreReuse.M (4800 * u))) ∧ DepthOne c ∧
+        (reusedGates c).card ≤ (4800 * u) ^ 2 :=
+  exists_circuit_meets_depthOne_caps_sharp u hu
+example (u : ℕ) (hu : 4 ≤ u) :
+    ∃ c : Circuit signature (2 ^ (4800 * u)) 1,
+      c.Computes interpretation (single (PNP.MoreReuse.M (4800 * u))) ∧ DepthOne c ∧
+        (reusedGates c).card = (4800 * u) ^ 2 ∧
+        (∀ g ∈ reusedGates c, 2 ^ (4800 * u) ≤ readCount c (.gate g)) ∧
+        4800 * u < 3 * (reusedGates c).card ∧
+        2 ^ (300 * (4800 * u / 396) - 7) <
+          (reusedGates c).card + PNP.ReuseMass.reusedFanOut c ∧
+        (∀ k, PNP.CutWidth.CutWidthLE c k → (4800 * u) ^ 2 ≤ k) ∧
+        (∀ H ⊆ reusedGates c, 6 * H.card ≤ 4800 * u →
+          2 ^ (86 * (4800 * u / 564)) < 128 * PNP.ReuseMass.lightMass c H) :=
+  exists_circuit_beyond_earlier_caps_sharp u hu
+
+end ReuseDepthSharp
+
+/-! ## Reuse support (`ReuseSupport.lean`, frozen 2026-12-18) -/
+
+section ReuseSupport
+
+open Cslib Cslib.Circuits Cslib.Circuits.Boolean Cslib.MCSP PNP.LimitedReuse
+open PNP.ReuseSupport (reuseSupport)
+open scoped BigOperators
+
+example {n : ℕ} (c : Circuit signature n 1) :
+    reuseSupport c = (reusedGates c).biUnion c.program.gateSupport := rfl
+example {σ : Signature} {n g : ℕ} (program : Program σ n g) :
+    program.gateSupport = program.eval (supportInterpretation σ n) (fun i => {i}) := rfl
+example (σ : Signature) (n : ℕ) :
+    supportInterpretation σ n = fun _ supports => Finset.univ.biUnion supports := rfl
+
+example {n : ℕ} (c : Circuit signature n 1)
+    (ρ : BitString.PartialAssignment (Fin n)) (h : Disjoint (reuseSupport c) ρ.free)
+    {g : Fin c.size} (hg : g ∈ reusedGates c) (x y : BitString n) :
+    c.program.trace interpretation (ρ.fill x) (.gate g) =
+      c.program.trace interpretation (ρ.fill y) (.gate g) :=
+  PNP.ReuseSupport.trace_reused_eq_of_disjoint c ρ h hg x y
+example {m : ℕ} (hm : 32 < m) (q : ℕ) (U : Finset (Fin (2 ^ m))) :
+    (𝔼 ks : Fin q → Fin (2 ^ 48) → BinaryField m,
+      if Disjoint U (PNP.ReuseDepth.rounds hm ks).free then (0 : ℚ≥0) else 1) ≤
+      U.card * ((2 : ℚ≥0) ^ 32)⁻¹ ^ q :=
+  PNP.ReuseSupport.expect_failure_le hm q U
+example {m : ℕ} (hm : 32 < m) {q : ℕ}
+    (c : Circuit signature (2 ^ m) 1)
+    (hc : c.Computes interpretation (single (PNP.MoreReuse.M m)))
+    (ks : Fin q → Fin (2 ^ 48) → BinaryField m)
+    (h : Disjoint (reuseSupport c) (PNP.ReuseDepth.rounds hm ks).free) :
+    formulaSize (PNP.MoreReuse.M m ∘ (PNP.ReuseDepth.rounds hm ks).fill) ≤
+      (GuessCheck.cut c (reusedGates c) (fun _ => false) (c.outputs 0)).leafSizeIn
+        (PNP.ReuseDepth.rounds hm ks).free :=
+  PNP.ReuseSupport.formulaSize_le_of_disjoint hm c hc ks h
+example {m : ℕ} (hm : 32 < m) (q r : ℕ) (hr : q + r ≤ m)
+    (c : Circuit signature (2 ^ m) 1)
+    (hc : c.Computes interpretation (single (PNP.MoreReuse.M m)))
+    (ks : Fin q → Fin (2 ^ 48) → BinaryField m) :
+    (𝔼 ls : Fin r → Fin (2 ^ 48) → BinaryField m,
+      ((PNP.ReuseDepth.rounds hm (Fin.append ks ls)).free.card : ℚ≥0)) ≤
+      (19 / 2 ^ 48 : ℚ≥0) ^ r *
+          (GuessCheck.cut c (reusedGates c) (fun _ => false) (c.outputs 0)).leafSizeIn
+            (PNP.ReuseDepth.rounds hm ks).free + 8 +
+        computableFunctionsLogBound m (polynomialRestrictionCutoff 16 m) +
+        ((2 : ℚ≥0) ^ 32)⁻¹ ^ r *
+          (if Disjoint (reuseSupport c) (PNP.ReuseDepth.rounds hm ks).free then 0
+            else ((PNP.ReuseDepth.rounds hm ks).free.card : ℚ≥0)) :=
+  PNP.ReuseSupport.expect_after_prefix_le hm q r hr c hc ks
+example {m : ℕ} (hm : 32 < m) (q : ℕ) (U : Finset (Fin (2 ^ m))) :
+    (𝔼 ks : Fin q → Fin (2 ^ 48) → BinaryField m,
+      if Disjoint U (PNP.ReuseDepth.rounds hm ks).free then (0 : ℚ≥0)
+        else ((PNP.ReuseDepth.rounds hm ks).free.card : ℚ≥0)) ≤
+      U.card * ((2 : ℚ≥0) ^ 32)⁻¹ ^ q * (1 + 2 ^ m * ((2 : ℚ≥0) ^ 32)⁻¹ ^ q) :=
+  PNP.ReuseSupport.expect_bad_free_le hm q U
+example {m : ℕ} (hm : 32 < m) (q : ℕ) (hq : 32 * q ≤ m)
+    (U : Finset (Fin (2 ^ m))) (hU : 4 * U.card ≤ 2 ^ (32 * q)) :
+    (𝔼 ks : Fin q → Fin (2 ^ 48) → BinaryField m,
+      if Disjoint U (PNP.ReuseDepth.rounds hm ks).free then (0 : ℚ≥0)
+        else ((PNP.ReuseDepth.rounds hm ks).free.card : ℚ≥0)) ≤
+      2 ^ m * ((2 : ℚ≥0) ^ 32)⁻¹ ^ q / 2 :=
+  PNP.ReuseSupport.expect_bad_free_le_half hm q hq U hU
+example (m q r : ℕ) (hm : 32 < m)
+    (hr : q + r ≤ m) (hq : 32 * q ≤ m)
+    (c : Circuit signature (2 ^ m) 1)
+    (hc : c.Computes interpretation (single (PNP.MoreReuse.M m)))
+    (hu : 4 * (reuseSupport c).card ≤ 2 ^ (32 * q)) :
+    2 ^ (m + 16 * r) ≤
+      2 * 19 ^ r * (2 * c.size + 1) +
+      2 * (8 + computableFunctionsLogBound m (polynomialRestrictionCutoff 16 m)) *
+        2 ^ (32 * q + 48 * r) :=
+  PNP.ReuseSupport.reuseSupport_budget m q r hm hr hq c hc hu
+example (u S : ℕ) (hu : 2 ≤ u)
+    (h : 2 ^ (396 * u + 16 * (3 * u)) ≤
+      2 * 19 ^ (3 * u) * (2 * S + 1) +
+      2 * (8 + computableFunctionsLogBound (396 * u) (polynomialRestrictionCutoff 16 (396 * u))) *
+        2 ^ (32 * (9 * u - 6) + 48 * (3 * u))) :
+    (2 ^ (396 * u) : ℕ) ^ 13 ≤ S ^ 12 :=
+  PNP.ReuseSupport.pow_thirteen_of_support_budget u S hu h
+example (u : ℕ) (hu : 2 ≤ u)
+    (c : Circuit signature (2 ^ (396 * u)) 1)
+    (hc : c.Computes interpretation (single (PNP.MoreReuse.M (396 * u))))
+    (hU : (reuseSupport c).card ≤ 2 ^ (288 * u - 194)) :
+    (2 ^ (396 * u) : ℕ) ^ 13 ≤ c.size ^ 12 :=
+  PNP.ReuseSupport.pow_thirteen_of_reuseSupport u hu c hc hU
+example {n : ℕ} (F : Formula signature n) :
+    reuseSupport F.toCircuit = ∅ :=
+  PNP.ReuseSupport.reuseSupport_toCircuit F
+example {n : ℕ} (c : Circuit signature n 1)
+    (h : ∀ g ∈ reusedGates c, ∃ b, (c.program.lines g).op = Boolean.Op.const b) :
+    reuseSupport c = ∅ :=
+  PNP.ReuseSupport.reuseSupport_eq_empty_of_const c h
+example (u : ℕ) (hu : 2 ≤ u) :
+    ∃ c : Circuit signature (2 ^ (396 * u)) 1,
+      c.Computes interpretation (single (PNP.MoreReuse.M (396 * u))) ∧
+        PNP.ReuseDepth.DepthOne c ∧
+        (reuseSupport c).card ≤ 2 ^ (288 * u - 194) :=
+  PNP.ReuseSupport.exists_circuit_meets_support_cap u hu
+example (u : ℕ) (hu : 2 ≤ u) :
+    ∃ c : Circuit signature (2 ^ (396 * u)) 1,
+      c.Computes interpretation (single (PNP.MoreReuse.M (396 * u))) ∧
+        PNP.ReuseDepth.DepthOne c ∧
+        reuseSupport c = ∅ ∧
+        (reusedGates c).card = (396 * u) ^ 2 ∧
+        (∀ g ∈ reusedGates c, 2 ^ (396 * u) ≤ readCount c (.gate g)) ∧
+        396 * u < 3 * (reusedGates c).card ∧
+        2 ^ (300 * (396 * u / 396) - 7) <
+          (reusedGates c).card + PNP.ReuseMass.reusedFanOut c ∧
+        (∀ k, PNP.CutWidth.CutWidthLE c k → (396 * u) ^ 2 ≤ k) ∧
+        (∀ H ⊆ reusedGates c, 6 * H.card ≤ 396 * u →
+          2 ^ (86 * (396 * u / 564)) < 128 * PNP.ReuseMass.lightMass c H) :=
+  PNP.ReuseSupport.exists_circuit_beyond_earlier_caps_support u hu
+
+end ReuseSupport
+
+/-! ## Reuse depth `h` (`ReuseDepthH.lean`, frozen 2026-12-18) -/
+
+section ReuseDepthH
+
+open Cslib Cslib.Circuits Cslib.Circuits.Boolean Cslib.MCSP Cslib.BitString
+open PNP.LimitedReuse PNP.LimitedReuse.GuessCheck PNP.CutWidth PNP.ReuseDepth PNP.ReuseDepthH
+open scoped BigOperators
+
+example {σ : Signature} {n : ℕ} (c : Circuit σ n 1) (h : ℕ) (layer : Fin c.size → ℕ) :
+    Layered c h layer = (∀ g ∈ reusedGates c, layer g < h ∧
+      ∀ i, ∀ j ∈ cutSources c ((c.program.lines g).wires i), layer j < layer g) := rfl
+example {σ : Signature} {n : ℕ} (c : Circuit σ n 1) (h : ℕ) :
+    ReuseDepthLE c h = ∃ layer : Fin c.size → ℕ, Layered c h layer := rfl
+example (r : ℕ → ℕ) : elapsed r 0 = 0 := rfl
+example (r : ℕ → ℕ) (j : ℕ) : elapsed r (j + 1) = elapsed r j + r j := rfl
+example (C m S b h s : ℕ) (r t : ℕ → ℕ) :
+    Budget C m S b h s r t = (
+      let L := elapsed r h + s
+      let J := 48 * L
+      2 ^ (m + J) ≤
+        C ^ s * 2 ^ (J - 16 * s) * (2 * S + 1) +
+        (9 + computableFunctionsLogBound m (polynomialRestrictionCutoff 16 m)) * 2 ^ (J + 32 * L) +
+        ∑ i ∈ Finset.range h,
+          (2 * 2 ^ m * C ^ (r i - t i) *
+            2 ^ (J - (48 * (r i - t i) + 32 * (elapsed r i + t i))) * (2 * S + 1) +
+           16 * 2 ^ m * 2 ^ (J - 32 * t i) * b)) := rfl
+example {n : ℕ} (c : Circuit signature n 1) (layer : Fin c.size → ℕ) (j : ℕ)
+    (ρ : PartialAssignment (Fin n)) :
+    Stable c layer j ρ = (
+      ∀ g : reusedGates c, layer g.val < j → ∀ x,
+        c.program.trace interpretation (ρ.fill x) (.gate g.val) =
+        c.program.trace interpretation (ρ.fill (fun _ => false)) (.gate g.val)) := rfl
+example (S b R r t : ℕ) :
+    price S b R r t =
+      ((2 : ℚ≥0) ^ 32)⁻¹ ^ t * ((19 / 2 ^ 48 : ℚ≥0) ^ (r - t) *
+        ((2 : ℚ≥0) ^ 32)⁻¹ ^ R * (2 * (S : ℚ≥0) + 1) + 8 * (b : ℚ≥0)) := rfl
+
+example {σ : Signature} {n : ℕ} (c : Circuit σ n 1) :
+    ReuseDepthLE c 0 ↔ reusedGates c = ∅ :=
+  reuseDepthLE_zero_iff c
+example {n : ℕ} (c : Circuit signature n 1) :
+    ReuseDepthLE c 1 ↔ DepthOne c :=
+  reuseDepthLE_one_iff c
+example {σ : Signature} {n h : ℕ} (c : Circuit σ n 1) :
+    ReuseDepthLE c h → ReuseDepthLE c (h + 1) :=
+  reuseDepthLE_succ c
+example {n : ℕ} (c : Circuit signature n 1) (g : Fin c.size)
+    (τ ν : reusedGates c → Bool)
+    (h : ∀ i, ∀ j : reusedGates c,
+      j.val ∈ cutSources c ((c.program.lines g).wires i) → τ j = ν j) :
+    expand c (reusedGates c) τ g = expand c (reusedGates c) ν g :=
+  expand_congr_sources c g τ ν h
+example {n : ℕ} (c : Circuit signature n 1) (g : Fin c.size)
+    (τ : reusedGates c → Bool) (x : BitString n)
+    (h : ∀ i, ∀ j : reusedGates c, j.val ∈ cutSources c ((c.program.lines g).wires i) →
+        τ j = c.program.trace interpretation x (.gate j.val)) :
+    (expand c (reusedGates c) τ g).eval interpretation x =
+      c.program.trace interpretation x (.gate g) :=
+  expand_eval_of_agree c g τ x h
+example {n : ℕ} (c : Circuit signature n 1) (g : Fin c.size)
+    (τ ν : reusedGates c → Bool) (A : Finset (Fin n)) :
+    (expand c (reusedGates c) τ g).leafSizeIn A =
+      (expand c (reusedGates c) ν g).leafSizeIn A :=
+  expand_leafSizeIn_congr c g τ ν A
+open Classical in
+example {m h i R r t : ℕ} (hm : 32 < m) (hi : i < h) (ht : t ≤ r)
+    (c : Circuit signature (2 ^ m) 1) (layer : Fin c.size → ℕ) (hl : Layered c h layer)
+    (B : (Fin R → Fin (2 ^ 48) → BinaryField m) → Prop)
+    (hB : ∀ k, ¬ B k → Stable c layer i (rounds hm k)) :
+    (𝔼 z : (Fin R → Fin (2 ^ 48) → BinaryField m) ×
+        (Fin r → Fin (2 ^ 48) → BinaryField m),
+      if ¬ B z.1 ∧ ¬ Stable c layer (i + 1) (rounds hm (Fin.append z.1 z.2))
+      then (1 : ℚ≥0) else 0) ≤
+    price c.size (reusedGates c).card R r t :=
+  kill_next hm hi ht c layer hl B hB
+open Classical in
+example {m h : ℕ} (hm : 32 < m) (r t : ℕ → ℕ) (ht : ∀ i < h, t i ≤ r i)
+    (c : Circuit signature (2 ^ m) 1) (layer : Fin c.size → ℕ) (hl : Layered c h layer) :
+    ∃ B : (Fin (elapsed r h) → Fin (2 ^ 48) → BinaryField m) → Prop,
+      (∀ k, ¬ B k → Stable c layer h (rounds hm k)) ∧
+      (𝔼 k, if B k then (1 : ℚ≥0) else 0) ≤
+        ∑ i ∈ Finset.range h, price c.size (reusedGates c).card (elapsed r i) (r i) (t i) :=
+  prefix_failure hm r t ht c layer hl
+open Classical in
+example {m h R s : ℕ} (hm : 32 < m) (fit : R + s ≤ m)
+    (c : Circuit signature (2 ^ m) 1)
+    (hc : c.Computes interpretation (single (PNP.MoreReuse.M m)))
+    (layer : Fin c.size → ℕ) (hl : Layered c h layer)
+    (B : (Fin R → Fin (2 ^ 48) → BinaryField m) → Prop)
+    (hB : ∀ k, ¬ B k → Stable c layer h (rounds hm k)) :
+    (2 : ℚ≥0) ^ m * ((2 : ℚ≥0) ^ 32)⁻¹ ^ (R + s) ≤
+      ((2 : ℚ≥0) ^ 32)⁻¹ ^ R * (19 / 2 ^ 48 : ℚ≥0) ^ s * (2 * (c.size : ℚ≥0) + 1) +
+      9 + (computableFunctionsLogBound m (polynomialRestrictionCutoff 16 m) : ℚ≥0) +
+      2 * (2 ^ m * ((2 : ℚ≥0) ^ 32)⁻¹ ^ (R + s)) *
+        (𝔼 k, if B k then (1 : ℚ≥0) else 0) :=
+  output_cost hm fit c hc layer hl B hB
+example {m h : ℕ} (hm : 32 < m) (r t : ℕ → ℕ) (s : ℕ)
+    (ht : ∀ i < h, t i ≤ r i) (fit : elapsed r h + s ≤ m)
+    (c : Circuit signature (2 ^ m) 1)
+    (hc : c.Computes interpretation (single (PNP.MoreReuse.M m)))
+    (hd : ReuseDepthLE c h) :
+    Budget 19 m c.size (reusedGates c).card h s r t :=
+  reuseDepth_budget hm r t s ht fit c hc hd
+example (u S b : ℕ) (hu : 4 ≤ u) (hb : b ≤ (114240 * u) ^ 2)
+    (h : Budget 19 (114240 * u) S b 2 (191 * u)
+      (fun i => if i = 0 then 2663 * u else 715 * u) (fun _ => u)) :
+    (2 ^ (114240 * u) : ℕ) ^ 52 ≤ S ^ 51 :=
+  pow_fifty_two_of_budget u S b hu hb h
+example (u : ℕ) (hu : 4 ≤ u)
+    (c : Circuit signature (2 ^ (114240 * u)) 1)
+    (hc : c.Computes interpretation (single (PNP.MoreReuse.M (114240 * u))))
+    (hd : ReuseDepthLE c 2) (hb : (reusedGates c).card ≤ (114240 * u) ^ 2) :
+    (2 ^ (114240 * u) : ℕ) ^ 52 ≤ c.size ^ 51 :=
+  pow_fifty_two_depthTwo u hu c hc hd hb
+example :
+    ∃ᶠ m in Filter.atTop, ∀ c : Circuit signature (2 ^ m) 1,
+      c.Computes interpretation (single (PNP.MoreReuse.M m)) → ReuseDepthLE c 2 →
+        (reusedGates c).card ≤ m ^ 2 → (2 ^ m : ℕ) ^ 52 ≤ c.size ^ 51 :=
+  frequently_pow_fifty_two_depthTwo
+example :
+    PNP.ReuseLadder.MCSPHardOn (fun m C => ReuseDepthLE C 2 ∧ (reusedGates C).card ≤ m ^ 2) :=
+  mcspHardOn_depthTwo
+example (m : ℕ) :
+    ∃ c : Circuit signature (2 ^ m) 1,
+      c.Computes interpretation (single (PNP.MoreReuse.M m)) ∧ ReuseDepthLE c 0 :=
+  exists_circuit_meets_depthTwo_caps m
+example (m : ℕ) (hm : 33 ≤ m) (f : BooleanFunction (2 ^ m)) :
+    ∃ c : Circuit signature (2 ^ m) 1,
+      c.Computes interpretation (single f) ∧ ReuseDepthLE c 2 ∧ ¬ DepthOne c ∧
+        (reusedGates c).card = m ^ 2 ∧ m < 3 * (reusedGates c).card ∧
+        ¬ PNP.ReuseLadder.InLadder m c ∧ ∀ k, CutWidthLE c k → m ^ 2 - 1 ≤ k :=
+  exists_depthTwo_beyond_caps m hm f
+
+end ReuseDepthH
+
+/-! ## The two facts about MCSP (`DieThenShrink.lean`, frozen 2026-12-18) -/
+
+section DieThenShrink
+
+open Cslib Cslib.Circuits Cslib.Circuits.Boolean Cslib.MCSP Cslib.BitString PNP.LimitedReuse
+open PNP.DieThenShrink
+open scoped BigOperators
+
+example (m d R : ℕ) : Seeds m d R = (Fin R → Fin d → BinaryField m) := rfl
+example {m d R : ℕ} (hm : 32 < m) (ks : Seeds m d R) :
+    rounds hm ks = polynomialRestrictions (by omega) ⟨32, hm⟩ (List.ofFn ks) := rfl
+example {m : ℕ} (hm : 32 < m) (d R : ℕ) (g : BooleanFunction (2 ^ m)) :
+    AcceptsCentres hm d R g = (∀ ks : Seeds m d R,
+      g ((rounds hm ks).fill (fun _ => false)) = true) := rfl
+example (m D : ℕ) (g : BooleanFunction (2 ^ m)) :
+    Sparse m D g = ((Restrictions.acceptingTables g).card ≤ 2 ^ D) := rfl
+example : p = ((2 : ℚ≥0) ^ 32)⁻¹ := rfl
+example {m d q : ℕ} (hm : 32 < m) (c : Circuit signature (2 ^ m) 1) (ks : Seeds m d q) :
+    Dead hm c ks = (∀ i : reusedGates c, ∀ x y,
+      c.program.trace interpretation ((rounds hm ks).fill x) (.gate i.val) =
+      c.program.trace interpretation ((rounds hm ks).fill y) (.gate i.val)) := rfl
+open Classical in
+example {m : ℕ} (hm : 32 < m) (d q : ℕ) (c : Circuit signature (2 ^ m) 1) :
+    badFree hm d q c = (𝔼 ks : Seeds m d q,
+      if ¬ Dead hm c ks then ((rounds hm ks).free.card : ℚ≥0) else 0) := rfl
+example (m d R : ℕ) :
+    Fits m d R = (1 + R * (2 * (m + d * (13 * m ^ 2 + 8 * m)) + 4 * 32 + 6) ≤
+      polynomialRestrictionCutoff 16 m) := rfl
+open Classical in
+example {m : ℕ} (hm : 32 < m) (d R : ℕ) :
+    centreTest hm d R = (fun x => decide (∃ ks : Seeds m d R,
+      x = (rounds hm ks).fill (fun _ => false))) := rfl
+
+example (k m : ℕ) :
+    polynomialRestrictionCutoff k m =
+      1 + m * (2 * (m + 2 ^ (3 * k) * (13 * m ^ 2 + 8 * m)) + 8 * k + 6) := rfl
+example {U V : Type*} {n : ℕ} (f : (Fin n → U) → V) (i : Fin n) :
+    Cslib.Circuits.EssentialAt f i = (∃ x y, (∀ k, k ≠ i → x k = y k) ∧ f x ≠ f y) := rfl
+example {n : ℕ} {f : BitString n → Bool} {t : BitString n} :
+    t ∈ Restrictions.acceptingTables f ↔ f t = true :=
+  Restrictions.mem_acceptingTables
+example {n : ℕ} {f : BitString n → Bool} {free : Finset (Fin n)} {i : Fin n} :
+    i ∈ Restrictions.essentialPositions f free ↔ i ∈ free ∧ EssentialAt f i :=
+  Restrictions.mem_essentialPositions
+
+example {m D : ℕ} {g : BooleanFunction (2 ^ m)}
+    (h₂ : Sparse m D g)
+    (ρ : PartialAssignment (Fin (2 ^ m)))
+    (center : BitString (2 ^ m))
+    (hc : ρ.Agrees center) (ha : g center = true) :
+    ρ.free.card ≤
+      (Restrictions.essentialPositions (g ∘ ρ.fill) ρ.free).card + D :=
+  PNP.DieThenShrink.restriction_loss h₂ ρ center hc ha
+example {m d R D : ℕ} (hm : 32 < m)
+    {g : BooleanFunction (2 ^ m)}
+    (h₁ : AcceptsCentres hm d R g) (h₂ : Sparse m D g)
+    (ks : Seeds m d R) :
+    (rounds hm ks).free.card ≤
+      formulaSize (g ∘ (rounds hm ks).fill) + D :=
+  PNP.DieThenShrink.card_free_le hm h₁ h₂ ks
+example {m D : ℕ} {g : BooleanFunction (2 ^ m)}
+    (h₂ : Sparse m D g)
+    {ι : Type} [Fintype ι] (F : ι → Formula signature (2 ^ m))
+    (determines : ∀ x y,
+      (∀ i, (F i).eval interpretation x = (F i).eval interpretation y) →
+      g x = g y)
+    (ρ : PartialAssignment (Fin (2 ^ m)))
+    (center : BitString (2 ^ m))
+    (hc : ρ.Agrees center) (ha : g center = true) :
+    ρ.free.card ≤
+      (∑ i, formulaSize ((F i).eval interpretation ∘ ρ.fill)) + D :=
+  PNP.DieThenShrink.free_le_cost h₂ F determines ρ center hc ha
+example {m d q r : ℕ} (hm : 32 < m) (ks : Seeds m d q) (ls : Seeds m d r) :
+    (rounds hm (Fin.append ks ls)).fill = (rounds hm ks).fill ∘ (rounds hm ls).fill ∧
+    (rounds hm (Fin.append ks ls)).free = (rounds hm ks).free ∩ (rounds hm ls).free :=
+  PNP.DieThenShrink.rounds_append hm ks ls
+example {m d : ℕ} (hm : 32 < m) (hd : 1 ≤ d) (r : ℕ) (w : Fin (2 ^ m) → ℕ) :
+    (𝔼 ks : Seeds m d r, ((∑ i ∈ (rounds hm ks).free, w i : ℕ) : ℚ≥0)) =
+      p ^ r * (∑ i, w i : ℕ) :=
+  PNP.DieThenShrink.expect_sum_free hm hd r w
+example {m d : ℕ} (hm : 32 < m) (hd : 2 ≤ d) (r : ℕ)
+    (bad : Seeds m d r → Prop) [DecidablePred bad] :
+    (𝔼 ks, if bad ks then ((rounds hm ks).free.card : ℚ≥0) else 0) ≤
+      2 * (2 ^ m * p ^ r) * (𝔼 ks, if bad ks then (1 : ℚ≥0) else 0) + 1 :=
+  PNP.DieThenShrink.bad_free_le hm hd r bad
+example {m d q : ℕ} (hm : 32 < m) (hd : 2 ≤ d) (U : Finset (Fin (2 ^ m))) :
+    (𝔼 ks : Seeds m d q, if Disjoint U (rounds hm ks).free then (0 : ℚ≥0)
+      else ((rounds hm ks).free.card : ℚ≥0)) ≤ U.card * p ^ q * (1 + 2 ^ m * p ^ q) :=
+  PNP.DieThenShrink.free_hit_le hm hd U
+open Classical in
+example {m d D : ℕ} (hm : 32 < m) (hd : 1 ≤ d)
+    (q r : ℕ) (a : ℚ≥0)
+    (hs : ∀ f : BooleanFunction (2 ^ m),
+      (𝔼 ls : Seeds m d r,
+        (formulaSize (f ∘ (rounds hm ls).fill) : ℚ≥0)) ≤
+          a ^ r * formulaSize f + 8)
+    {g : BooleanFunction (2 ^ m)}
+    (h₁ : AcceptsCentres hm d (q + r) g)
+    (h₂ : Sparse m D g)
+    (c : Circuit signature (2 ^ m) 1)
+    (hc : c.Computes interpretation (single g))
+    (ks : Seeds m d q) :
+    (𝔼 ls : Seeds m d r, ((rounds hm (Fin.append ks ls)).free.card : ℚ≥0)) ≤
+      a ^ r * (((GuessCheck.cut c (reusedGates c) (fun _ => false) (c.outputs 0)).leafSizeIn
+          (rounds hm ks).free : ℕ) : ℚ≥0) + 8 + D +
+        p ^ r * (if ¬ Dead hm c ks then ((rounds hm ks).free.card : ℚ≥0) else 0) :=
+  PNP.DieThenShrink.expect_after_prefix_le hm hd q r a hs h₁ h₂ c hc ks
+open Classical in
+example {m d D : ℕ} (hm : 32 < m) (hd : 2 ≤ d)
+    (q r : ℕ) (a ε : ℚ≥0)
+    (hs : ∀ f : BooleanFunction (2 ^ m),
+      (𝔼 ls : Seeds m d r,
+        (formulaSize (f ∘ (rounds hm ls).fill) : ℚ≥0)) ≤
+          a ^ r * formulaSize f + 8)
+    {g : BooleanFunction (2 ^ m)}
+    (h₁ : AcceptsCentres hm d (q + r) g)
+    (h₂ : Sparse m D g)
+    (c : Circuit signature (2 ^ m) 1)
+    (hc : c.Computes interpretation (single g))
+    (hbad : (𝔼 ks : Seeds m d q,
+      if ¬ Dead hm c ks then (1 : ℚ≥0) else 0) ≤ ε) :
+    (2 : ℚ≥0) ^ m * p ^ (q + r) ≤
+      p ^ q * a ^ r * (2 * (c.size : ℚ≥0) + 1) + 8 + D +
+      p ^ r * min (badFree hm d q c)
+        (2 * (2 ^ m * p ^ q) * ε + 1) :=
+  PNP.DieThenShrink.die_then_shrink hm hd q r a ε hs h₁ h₂ c hc hbad
+example {m R : ℕ} (hm : 32 < m) (ks : Seeds m (2 ^ 48) R) :
+    rounds hm ks = PNP.ReuseDepth.rounds hm ks :=
+  PNP.DieThenShrink.rounds_eq_reuseDepth hm ks
+example {m : ℕ} (hm : 32 < m) (r : ℕ) (f : BooleanFunction (2 ^ m)) :
+    (𝔼 ls : Seeds m (2 ^ 48) r, (formulaSize (f ∘ (rounds hm ls).fill) : ℚ≥0)) ≤
+      (19 / 2 ^ 48 : ℚ≥0) ^ r * formulaSize f + 8 :=
+  PNP.DieThenShrink.shrink48 hm r f
+example {m d R : ℕ} (hm : 32 < m)
+    (hfit : Fits m d R) :
+    AcceptsCentres hm d R (PNP.MoreReuse.M m) :=
+  PNP.DieThenShrink.M_acceptsCentres hm hfit
+example (m : ℕ) :
+    Sparse m (computableFunctionsLogBound m (polynomialRestrictionCutoff 16 m))
+      (PNP.MoreReuse.M m) :=
+  PNP.DieThenShrink.M_sparse m
+example {m R : ℕ} (h : R ≤ m) :
+    Fits m (2 ^ 48) R :=
+  PNP.DieThenShrink.fits48 h
+example {m R : ℕ} (h : 4 * R ≤ m) :
+    Fits m (2 ^ 50) R :=
+  PNP.DieThenShrink.fits50 h
+open Classical in
+example {m : ℕ} (hm : 32 < m) {r t : ℕ} (ht : t ≤ r)
+    (c : Circuit signature (2 ^ m) 1) (hd : PNP.ReuseDepth.DepthOne c) :
+    (𝔼 ks : Seeds m (2 ^ 48) r, if ¬ Dead hm c ks then (1 : ℚ≥0) else 0) ≤
+      p ^ t * ((19 / 2 ^ 48 : ℚ≥0) ^ (r - t) * (2 * (c.size : ℚ≥0) + 1) +
+        8 * ((reusedGates c).card : ℚ≥0)) :=
+  PNP.DieThenShrink.expect_notDead_le_of_depthOne hm ht c hd
+example {m D : ℕ} (hm : 32 < m)
+    (r s t : ℕ) (ht : t ≤ r) (_hrs : r + s ≤ m)
+    {g : BooleanFunction (2 ^ m)}
+    (h₁ : AcceptsCentres hm (2 ^ 48) (r + s) g)
+    (h₂ : Sparse m D g)
+    (c : Circuit signature (2 ^ m) 1)
+    (hc : c.Computes interpretation (single g))
+    (hd : PNP.ReuseDepth.DepthOne c) :
+    2 ^ (m + 32 * t + 48 * (s + (r - t))) ≤
+      19 ^ s * 2 ^ (32 * (s + t) + 48 * (r - t)) * (2 * c.size + 1) +
+      2 * 2 ^ m * 19 ^ (r - t) * 2 ^ (48 * s) * (2 * c.size + 1) +
+      16 * 2 ^ m * 2 ^ (48 * (s + (r - t))) * (reusedGates c).card +
+      (9 + D) * 2 ^ (32 * (r + s + t) + 48 * (s + (r - t))) :=
+  PNP.DieThenShrink.depthOne_budget hm r s t ht _hrs h₁ h₂ c hc hd
+example {m d q : ℕ} (hm : 32 < m) (c : Circuit signature (2 ^ m) 1)
+    (ks : Seeds m d q)
+    (h : Disjoint ((reusedGates c).biUnion c.program.gateSupport) (rounds hm ks).free) :
+    Dead hm c ks :=
+  PNP.DieThenShrink.dead_of_disjoint hm c ks h
+example (m q r : ℕ) (hm : 32 < m)
+    (_hr : q + r ≤ m) (hq : 32 * q ≤ m)
+    {D : ℕ} {g : BooleanFunction (2 ^ m)}
+    (h₁ : AcceptsCentres hm (2 ^ 48) (q + r) g)
+    (h₂ : Sparse m D g)
+    (c : Circuit signature (2 ^ m) 1)
+    (hc : c.Computes interpretation (single g))
+    (hu : 4 * ((reusedGates c).biUnion c.program.gateSupport).card ≤ 2 ^ (32 * q)) :
+    2 ^ (m + 16 * r) ≤
+      2 * 19 ^ r * (2 * c.size + 1) +
+      2 * (8 + D) * 2 ^ (32 * q + 48 * r) :=
+  PNP.DieThenShrink.reuseSupport_budget m q r hm _hr hq h₁ h₂ c hc hu
+example {m : ℕ} (hm : 32 < m) (r s t : ℕ) (ht : t ≤ r)
+    (hrs : r + s ≤ m) (c : Circuit signature (2 ^ m) 1)
+    (hc : c.Computes interpretation (single (PNP.MoreReuse.M m)))
+    (hd : PNP.ReuseDepth.DepthOne c) :
+    2 ^ (m + 32 * t + 48 * (s + (r - t))) ≤
+      19 ^ s * 2 ^ (32 * (s + t) + 48 * (r - t)) * (2 * c.size + 1) +
+      2 * 2 ^ m * 19 ^ (r - t) * 2 ^ (48 * s) * (2 * c.size + 1) +
+      16 * 2 ^ m * 2 ^ (48 * (s + (r - t))) * (reusedGates c).card +
+      (9 + computableFunctionsLogBound m (polynomialRestrictionCutoff 16 m)) *
+        2 ^ (32 * (r + s + t) + 48 * (s + (r - t))) :=
+  PNP.DieThenShrink.depthOne_budget_of_facts hm r s t ht hrs c hc hd
+example {m : ℕ} (hm : 32 < m) (d R : ℕ) :
+    AcceptsCentres hm d R (centreTest hm d R) ∧
+    Sparse m (m * d * R) (centreTest hm d R) :=
+  PNP.DieThenShrink.centreTest_facts hm d R
+example {m : ℕ} (hm : 32 < m) (d : ℕ) :
+    centreTest hm d 0 ≠ PNP.MoreReuse.M m :=
+  PNP.DieThenShrink.centreTest_zero_ne_M hm d
+
+end DieThenShrink
 
 end PNP.Cook.Contract

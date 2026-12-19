@@ -105,7 +105,8 @@ private theorem iterate_round {m d : ℕ} (hm : m ≠ 0) (b : Fin m) (a : ℚ≥
         exact hround f
       _ = _ := by rw [pow_succ, Finset.sum_range_succ]; ring
 
-private abbrev rate : ℚ≥0 := 19 / 2 ^ 48
+/-- The one-round shrinkage factor `19 / 2 ^ 48`. -/
+public abbrev rate : ℚ≥0 := 19 / 2 ^ 48
 
 private theorem geom_le_two (r : ℕ) : (∑ j ∈ Finset.range r, rate ^ j) ≤ 2 := by
   induction r with
@@ -120,7 +121,8 @@ private theorem geom_le_two (r : ℕ) : (∑ j ∈ Finset.range r, rate ^ j) ≤
         gcongr
       _ = _ := by norm_num
 
-private theorem shrink_piece {m : ℕ} (hm : 32 < m) (r : ℕ) (F : Formula signature (2 ^ m)) :
+/-- Iterate the one-round estimate over `r` rounds; the additive costs sum to at most eight. -/
+public theorem shrink_piece {m : ℕ} (hm : 32 < m) (r : ℕ) (F : Formula signature (2 ^ m)) :
     (𝔼 ks : Fin r → Fin (2 ^ 48) → BinaryField m, (formulaSize (F.eval interpretation ∘
       (polynomialRestrictions (by omega) ⟨32, hm⟩ (List.ofFn ks)).fill) : ℚ≥0)) ≤
         rate ^ r * F.leafSize + 8 := by

@@ -43,8 +43,15 @@ public import PNP.AffineRung
 public import PNP.LimitedReuse.GuessCheck
 public import PNP.LimitedReuse
 public import PNP.MoreReuse
+public import PNP.MoreReuseEventually
 public import PNP.ReuseMass
 public import PNP.BlockTail
 public import PNP.CutWidth
 public import PNP.Hybrid
+public import PNP.ReuseLadder
+public import PNP.ReuseDepth
+public import PNP.ReuseDepthSharp
+public import PNP.ReuseSupport
+public import PNP.ReuseDepthH
+public import PNP.DieThenShrink
 public import PNP.CookContract

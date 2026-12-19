@@ -10,6 +10,11 @@
     "plain": "We show that the circuit still needs many gates when we let it reuse more of them, but the number it can reuse is still limited."
   },
   {
+    "file": "MoreReuseEventually.lean",
+    "title": "Reuse at every large size",
+    "plain": "Our bound for circuits that reuse only a limited number of gates now holds at every very large table size, not just at some, and allows slightly more reused gates, though it uses no new idea about reuse."
+  },
+  {
     "file": "ReuseMass.lean",
     "title": "Counting every read",
     "plain": "We get a lower bound on the gate count if the number of reused gates plus the total number of times they are read stays below a limit."
@@ -23,6 +28,36 @@
     "file": "Hybrid.lean",
     "title": "Guessing a few shared values",
     "plain": "We get a lower bound by guessing the values of a few reused gates and limiting the remaining reused gates and their reads."
+  },
+  {
+    "file": "ReuseLadder.lean",
+    "title": "Which circuits do our reuse bounds cover?",
+    "plain": "We restate our earlier results, with no new bound, as a bound that holds at arbitrarily large input sizes for circuits within our reuse limits, including circuits with a limited number of reused gates that never feed each other, but the same bound for all circuits remains open and would show that P and NP differ."
+  },
+  {
+    "file": "ReuseDepth.lean",
+    "title": "Shared gates that never feed each other",
+    "plain": "We get a lower bound on the gate count when no reused gate feeds another, even indirectly, and the number of reused gates stays below a limit, however often each one is read."
+  },
+  {
+    "file": "ReuseDepthSharp.lean",
+    "title": "A sharper bound when shared gates never feed each other",
+    "plain": "With a sharper estimate of how pseudorandom restrictions shrink formulas, we raise the exponent of the gate-count lower bound for circuits whose reused gates never feed each other, even indirectly, from 15/14 to 13/12, the exponent several of our other reuse bounds reach, though only for these circuits, at certain input sizes and with the same limit on the number of reused gates."
+  },
+  {
+    "file": "ReuseSupport.lean",
+    "title": "Shared gates that read little of the table",
+    "plain": "We get a lower bound on the gate count when the reused gates together can read only a small part of the input table, however many there are, however often each is read and even when they feed each other."
+  },
+  {
+    "file": "ReuseDepthH.lean",
+    "title": "Shared gates that feed each other, two layers deep",
+    "plain": "We get a lower bound on the gate count when reused gates feed other reused gates through at most two layers and their number stays below a limit, however often each is read, though the bound is weaker than when they never feed each other."
+  },
+  {
+    "file": "DieThenShrink.lean",
+    "title": "What the reuse argument needs from MCSP",
+    "plain": "We show that two of our gate-count arguments for circuits with reused gates use only two simple facts about the function being computed, so their key inequalities hold for any function with both facts, and this gives no new lower bound."
   },
   {
     "file": "CookContract.lean",

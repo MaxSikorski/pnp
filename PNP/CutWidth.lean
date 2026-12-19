@@ -178,10 +178,10 @@ private theorem sources_step (w : Wire n c.size) :
   rw [Function.iterate_succ'] at h
   exact h
 
-private theorem cutSources_input (i : Fin n) : cutSources c (.input i) = ∅ :=
+theorem cutSources_input (i : Fin n) : cutSources c (.input i) = ∅ :=
   sources_step c _
 
-private theorem cutSources_gate (g : Fin c.size) :
+theorem cutSources_gate (g : Fin c.size) :
     cutSources c (.gate g) = if g ∈ reusedGates c then {g}
       else Finset.univ.biUnion fun a => cutSources c ((c.program.lines g).wires a) :=
   sources_step c _
